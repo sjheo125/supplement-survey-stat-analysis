@@ -22,6 +22,20 @@ details{border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;margin:8px 0
 .tw{overflow-x:auto}table{border-collapse:collapse;font-size:12.5px;width:100%}th,td{border:1px solid #e5e7eb;padding:4px 8px;text-align:left;white-space:nowrap}th{background:#111;color:#fff;cursor:pointer;user-select:none}th:hover{background:#1B6B10}tr:nth-child(even) td{background:#fafafa}td.sig{background:#e9f7e5!important;font-weight:700}
 .tb{background:none;border:1px solid #1B6B10;color:#1B6B10;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;margin-top:6px}
 .sumtext{margin:8px 0 0 20px;font-size:14.5px;line-height:1.8}.sumtext li{margin:8px 0}.ok ul.plain{font-size:14px;line-height:1.7}.ok ul.plain li{margin:6px 0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.grid2>*{min-width:0}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}#fo{overflow-x:auto}
+@media(max-width:700px){
+header{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}header h1{font-size:15px;line-height:1.3}header p{display:none}.sw{position:static;flex:none}.sw button{padding:4px 8px;font-size:11px}
+.kpi-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}.kpi{flex:0 0 92px;min-width:0;padding:5px 4px}.kpi .n{font-size:16px}.kpi .l{font-size:9.5px;line-height:1.25}
+nav{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}nav button{flex:none;font-size:12px;padding:5px 10px;white-space:nowrap}
+main{padding:10px 8px 50px}.hint{display:none}.card{padding:12px;margin-bottom:10px;border-radius:10px}.card h2{font-size:16px}.card h3{font-size:13px}
+.sub,details ul,details p,details summary,.ok ul,.warn ul,.ok ul.plain,.sumtext,.ctl,.ctl select,.ctl input[type=text]{font-size:13px!important}
+.ok,.warn{padding:8px 10px}ul.sumtext{margin-left:18px}details{padding:7px 9px}
+.cw{height:300px}.cw.s{height:220px}.net{height:320px}
+table{font-size:11.5px}th,td{padding:3px 6px}td,th{white-space:nowrap}td.long{white-space:normal;min-width:180px}
+.heat{min-width:620px;font-size:10px}.heat div{height:30px}
+.ctl{gap:8px}.ctl label{flex-wrap:wrap;max-width:100%}.ctl select{max-width:100%}
+}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="hs"></p><div class="sw"><button data-l="ko">한국어</button><button data-l="en">English</button></div></header>
 <div class="kpi-bar" id="kpi"></div><nav id="nav"></nav><main><p class="hint" id="hint"></p><div id="panel"></div></main>
@@ -34,13 +48,13 @@ const G='#1B6B10',R='#c0392b',GR='#9aa3af',PAL=['#1B6B10','#2e86de','#e67e22','#
 const tb=n=>DATA[lang].tab[n],T=()=>UI[lang],R_=k=>DATA[lang].res[k];
 function setLang(l){lang=l;LS.set('lang',l);document.documentElement.lang=l;document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));render()}
 function clear(){charts.forEach(c=>c.destroy());charts=[];nets.forEach(n=>n.destroy());nets=[]}
-function render(){clear();$('#h1').textContent=T().title;$('#hs').textContent=T().sub;$('#hint').textContent=T().hint+(typeof Chart==='undefined'?' ⚠ '+T().cdn:'');
+function render(){clear();if(typeof Chart!=='undefined')Chart.defaults.font.size=matchMedia('(max-width:700px)').matches?10:12;$('#h1').textContent=T().title;$('#hs').textContent=T().sub;$('#hint').textContent=T().hint+(typeof Chart==='undefined'?' ⚠ '+T().cdn:'');
  $('#kpi').innerHTML=KPI.map(k=>`<div class="kpi"><div class="n">${esc(k[0])}</div><div class="l">${esc(lang==='ko'?k[2]:k[1])}</div></div>`).join('');
  $('#nav').innerHTML=`<button data-t="overview" class="${tab==='overview'?'on':''}">${T().ov}</button>`+ORDER.map(k=>`<button data-t="${k}" class="${tab===k?'on':''}">${esc(R_(k).title)}</button>`).join('');
- document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo({top:0})});
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo({top:0});document.querySelector('#nav button.on').scrollIntoView({block:'nearest',inline:'center'})});
  tab==='overview'?overview():analysis(tab)}
 function overview(){$('#panel').innerHTML=`<div class="card"><h2>${T().summ}</h2><ul class="sumtext">${li(SUM[lang])}</ul></div>
-<div class="card"><div class="tw"><table><thead><tr><th>${lang==='ko'?'분석':'Analysis'}</th><th>n</th><th>${lang==='ko'?'대상':'Sample'}</th></tr></thead><tbody>${ORDER.map(k=>`<tr style="cursor:pointer" onclick="tab='${k}';render()"><td>${esc(R_(k).title)}</td><td>${esc(R_(k).n)}</td><td>${esc(R_(k).n_note)}</td></tr>`).join('')}</tbody></table></div></div>`}
+<div class="card"><div class="tw"><table><thead><tr><th>${lang==='ko'?'분석':'Analysis'}</th><th>n</th><th>${lang==='ko'?'대상':'Sample'}</th></tr></thead><tbody>${ORDER.map(k=>`<tr style="cursor:pointer" onclick="tab='${k}';render()"><td>${esc(R_(k).title)}</td><td>${esc(R_(k).n)}</td><td class="long">${esc(R_(k).n_note)}</td></tr>`).join('')}</tbody></table></div></div>`}
 function li(a){return a.map(x=>`<li>${esc(x)}</li>`).join('')}
 function analysis(k){const r=R_(k);
  $('#panel').innerHTML=`<div class="card"><h2>${esc(r.title)}<span class="badge">n = ${esc(r.n)}</span></h2><p class="sub">${esc(r.n_note)}</p>
@@ -55,7 +69,7 @@ function sel(id,opts,val){return `<select id="${id}">${opts.map((o,i)=>`<option 
 function rgb(v){const a=Math.min(1,Math.abs(v));return v>=0?`rgba(27,107,16,${.08+a*.9})`:`rgba(192,57,43,${.08+a*.9})`}
 // 1 correlation
 function correlation(){const m=tb('corr_matrix'),p=tb('corr_pairs'),n=m.rows.length,sig={};p.rows.forEach(r=>{sig[r[0]+'|'+r[1]]=sig[r[1]+'|'+r[0]]=r[5]});
- const d=vcard(`<h3>Spearman ρ heatmap</h3><div class="ctl"><label>${T().c_min} <input type="range" id="rm" min="0" max="0.6" step="0.05" value="0"><b id="rv">0</b></label><label><input type="checkbox" id="rs"> ${T().c_sig}</label></div><div class="heat" id="hm" style="grid-template-columns:90px repeat(${n},1fr)"></div><div id="ro">&nbsp;</div>`);
+ const d=vcard(`<h3>Spearman ρ heatmap</h3><div class="ctl"><label>${T().c_min} <input type="range" id="rm" min="0" max="0.6" step="0.05" value="0"><b id="rv">0</b></label><label><input type="checkbox" id="rs"> ${T().c_sig}</label></div><div class="scroll"><div class="heat" id="hm" style="grid-template-columns:90px repeat(${n},1fr)"></div></div><div id="ro">&nbsp;</div>`);
  const draw=()=>{const mn=+$('#rm').value,so=$('#rs').checked;$('#rv').textContent=mn;let h='<div class="h"></div>'+m.cols.slice(1).map(c=>`<div class="h">${esc(c)}</div>`).join('');
   m.rows.forEach((r,i)=>{h+=`<div class="h">${esc(r[0])}</div>`;for(let j=0;j<n;j++){const v=r[j+1],ok=i===j||(Math.abs(v)>=mn&&(!so||sig[r[0]+'|'+m.cols[j+1]]===true));h+=`<div data-i="${i}" data-j="${j}" style="background:${ok?rgb(v):'#f4f4f4'};color:${Math.abs(v)>.5&&ok?'#fff':'#333'};opacity:${ok?1:.4}">${i===j?'':v.toFixed(2)}</div>`}});$('#hm').innerHTML=h};
  d.addEventListener('input',draw);draw();$('#hm').onmouseover=e=>{const t=e.target;if(t.dataset.i===undefined)return;const i=+t.dataset.i,j=+t.dataset.j,s=sig[m.rows[i][0]+'|'+m.cols[j+1]];$('#ro').textContent=`${m.rows[i][0]} × ${m.cols[j+1]}: ρ = ${m.rows[i][j+1]}${s===undefined?'':'  ·  FDR '+(s?'✓ significant':'✗ n.s.')}`}}
@@ -75,10 +89,10 @@ function cluster(){const K=tb('cluster_k_selection'),P=tb('cluster_profile_k4'),
 // 5 logistic forest
 function logistic(){const Lr=tb('logistic_results'),ms=[...new Set(Lr.rows.map(r=>r[0]))];
  const d=vcard(`<h3>Odds ratio (95% CI), log scale</h3><div class="ctl"><label>${T().m_sel} ${sel('ms',ms.map(m=>m+' — '+Lr.rows.find(r=>r[0]===m)[1]),0)}</label></div><div id="fo"></div>`);
- const draw=()=>{const m=ms[+$('#ms').value],rows=Lr.rows.filter(r=>r[0]===m&&r[4]!==''&&r[7]!=null),W=720,rh=44,H=rows.length*rh+40,lo=Math.log(.02),hi=Math.log(30),X=v=>230+(Math.log(Math.max(.02,Math.min(30,v)))-lo)/(hi-lo)*(W-250);
+ const draw=()=>{const m=ms[+$('#ms').value],rows=Lr.rows.filter(r=>r[0]===m&&r[4]!==''&&r[7]!=null),mb=matchMedia('(max-width:700px)').matches,W=mb?340:720,rh=mb?52:44,H=rows.length*rh+40,lo=Math.log(.02),hi=Math.log(30),x0=mb?10:230,X=v=>x0+(Math.log(Math.max(.02,Math.min(30,v)))-lo)/(hi-lo)*(W-x0-(mb?10:20));
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${X(1)}" x2="${X(1)}" y1="10" y2="${H-24}" stroke="#999" stroke-dasharray="4"/>`;
-  [.05,.1,.25,.5,1,2,5,10].forEach(t=>s+=`<text x="${X(t)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#666">${t}</text>`);
-  rows.forEach((r,i)=>{const y=24+i*rh,sig=r[10]<.05;s+=`<text x="224" y="${y+4}" font-size="11.5" text-anchor="end">${esc(r[4])}</text><line x1="${X(r[8])}" x2="${X(r[9])}" y1="${y}" y2="${y}" stroke="${sig?G:GR}" stroke-width="2.5"/><circle cx="${X(r[7])}" cy="${y}" r="6" fill="${sig?G:GR}"><title>OR ${r[7]} [${r[8]}, ${r[9]}], p=${r[10]}</title></circle><text x="${X(r[9])+8}" y="${y+4}" font-size="10.5" fill="#444">OR ${r[7].toFixed(2)} (p=${r[10].toFixed(3)})</text>`});$('#fo').innerHTML=s+'</svg>'};
+  (mb?[.05,.25,1,5]:[.05,.1,.25,.5,1,2,5,10]).forEach(t=>s+=`<text x="${X(t)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#666">${t}</text>`);
+  rows.forEach((r,i)=>{const y=(mb?38:24)+i*rh,sig=r[10]<.05;s+=mb?`<text x="10" y="${y-13}" font-size="12">${esc(r[4])} · OR ${r[7].toFixed(2)}</text>`:`<text x="224" y="${y+4}" font-size="11.5" text-anchor="end">${esc(r[4])}</text>`;s+=`<line x1="${X(r[8])}" x2="${X(r[9])}" y1="${y}" y2="${y}" stroke="${sig?G:GR}" stroke-width="2.5"/><circle cx="${X(r[7])}" cy="${y}" r="6" fill="${sig?G:GR}"><title>OR ${r[7]} [${r[8]}, ${r[9]}], p=${r[10]}</title></circle>${mb?'':`<text x="${X(r[9])+8}" y="${y+4}" font-size="10.5" fill="#444">OR ${r[7].toFixed(2)} (p=${r[10].toFixed(3)})</text>`}`});$('#fo').innerHTML=s+'</svg>'};
  $('#ms').onchange=draw;draw()}
 // scatter helper
 function scatter(id,pts,xl,yl,rfn){chart($(id),{type:'scatter',data:{datasets:Object.entries(pts).map(([g,a],i)=>({label:g,data:a,backgroundColor:PAL[i%8],pointRadius:a.map(p=>rfn?rfn(p):7),pointHoverRadius:10}))},options:{maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>`${c.raw.l}: (${c.raw.x}, ${c.raw.y})`+(c.raw.e?' · '+c.raw.e:'')}}},scales:{x:{title:{display:true,text:xl},grid:{color:ctx=>ctx.tick.value===0?'#888':'#eee'}},y:{title:{display:true,text:yl},grid:{color:ctx=>ctx.tick.value===0?'#888':'#eee'}}}}})}
@@ -109,7 +123,7 @@ function profile(){const P=tb('profile_comparisons'),cs=[...new Set(P.rows.map(r
 // table
 function mkTable(name){const t=tb(name),w=document.createElement('div');w.className='card';let sc=-1,asc=true,all=false,q='';
  const draw=()=>{let rows=t.rows.filter(r=>!q||r.some(v=>String(v??'').toLowerCase().includes(q)));if(sc>=0)rows=rows.slice().sort((a,b)=>{const x=a[sc],y=b[sc];return(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*(asc?1:-1)});const sh=all?rows:rows.slice(0,12);
-  w.innerHTML=`<h3>${esc(name)}.csv · ${t.rows.length}</h3><div class="ctl"><input type="text" placeholder="${T().search}" value="${esc(q)}" id="q_${name}"></div><div class="tw"><table><thead><tr>${t.cols.map((c,i)=>`<th data-i="${i}">${esc(c)}${sc===i?(asc?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${sh.map(r=>`<tr>${r.map((v,i)=>`<td class="${v===true?'sig':''}">${esc(typeof v==='number'?+v.toFixed(3):v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>12?`<button class="tb">${all?T().less:T().more+' ('+rows.length+')'}</button>`:''}`;
+  w.innerHTML=`<h3>${esc(name)}.csv · ${t.rows.length}</h3><div class="ctl"><input type="text" placeholder="${T().search}" value="${esc(q)}" id="q_${name}"></div><div class="tw"><table><thead><tr>${t.cols.map((c,i)=>`<th data-i="${i}">${esc(c)}${sc===i?(asc?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${sh.map(r=>`<tr>${r.map((v,i)=>`<td class="${v===true?'sig':''}${String(v??'').length>18?' long':''}">${esc(typeof v==='number'?+v.toFixed(3):v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>12?`<button class="tb">${all?T().less:T().more+' ('+rows.length+')'}</button>`:''}`;
   w.querySelectorAll('th').forEach(h=>h.onclick=()=>{const i=+h.dataset.i;asc=sc===i?!asc:true;sc=i;draw()});const b=w.querySelector('.tb');if(b)b.onclick=()=>{all=!all;draw()};const qi=w.querySelector('input');qi.oninput=()=>{q=qi.value.toLowerCase();draw();const n=w.querySelector('input');n.focus();n.setSelectionRange(q.length,q.length)}};
  draw();return w}
 document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));setLang(lang);
