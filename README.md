@@ -1,8 +1,35 @@
 # Dietary-Supplement Survey — Exploratory Statistical Analysis Dashboard (N=155)
 
-[Open the consumer survey dashboard](https://sjheo125.github.io/supplement-survey-stat-analysis/survey.html) (Korean)
+# 한국어 요약
 
-[Open the interactive dashboard](https://sjheo125.github.io/supplement-survey-stat-analysis/) · English / 한국어 toggle at the top right
+경영인류학(Thick Data) 과제의 일부로, 마케팅관리 2조 건강기능식품 설문(N=155)을 분석한 대시보드 2개입니다. 편의표집 설문이므로 모든 결과는 **탐색적 경향**이며 인과나 모집단 추정이 아닙니다.
+
+## [1. 설문 분석 대시보드 열기](https://sjheo125.github.io/supplement-survey-stat-analysis/survey.html) (한국어)
+
+설문에서 누가 무엇을 어떻게 사고 먹는지 한눈에 보는 화면입니다. 섭취 그룹·연령대·성별·군집으로 걸러 볼 수 있습니다.
+
+- **종합 요약**: 섭취율, 종합비타민 섭취율, 구매 채널, 전환 경험 등 주요 수치
+- **코호트·채널·쇼츠 이탈**: 종합비타민과 다른 건기식 섭취자 비교, 정보원별 전환 경험, 30·40대와 60대 이상의 차이
+- **제형·구독·지불 의향**: 선호 제형, 구매 형태와 구매 단위, 추가 지불 의향
+- **고객 세분화**: K-평균 4개 군집의 태도·행동 비교. 통계분석에서 군집이 불안정한 것으로 나와(ARI 0.34) **참고용**이며 고객 유형으로 확정할 수 없습니다
+- **말 vs 행동 괴리**: 설문 응답과 인터뷰에서 들은 이야기가 다른 지점(해석)
+
+## [2. 통계분석 대시보드 열기](https://sjheo125.github.io/supplement-survey-stat-analysis/) (한국어·영어 전환)
+
+- 분석 9종: 상관, 요인, 신뢰도, 군집, 로지스틱 회귀, 최적화 척도법(MCA), 다차원 척도법, 네트워크, 특성분석. 각 분석에 n·방법 선택 이유·채택하지 않은 대안·결과·한계를 표시합니다.
+- 핵심: 연령 차이가 가장 안정적(50대 이상은 비정기 섭취·온라인몰 주구매가 적음), 태도는 원료·성분–효능 근거–성분표 비교 축, 뚜렷한 품목 조합 없음, 군집 4개는 고객 유형으로 말할 수 없음.
+- 진행하지 않은 분석: 판별분석, 컨조인트.
+
+## 데이터
+
+통계분석 대시보드에는 집계 결과만 있습니다. 설문 분석 대시보드에는 필터 기능을 위해 비식별 개인 응답 155건(성별·5개 연령대 포함, 이름·연락처·직업 없음)이 들어 있습니다. 원본 엑셀과 파이썬 분석 코드는 공개하지 않습니다.
+
+---
+
+# English
+
+- [Open the consumer survey dashboard](https://sjheo125.github.io/supplement-survey-stat-analysis/survey.html) (Korean) — interactive overview of the responses with filters by intake group, age, sex and cluster: summary figures, cohort and channel comparison, product form / subscription / willingness to pay, four K-means segments (reference only, unstable), and gaps between survey answers and interview accounts.
+- [Open the statistical analysis dashboard](https://sjheo125.github.io/supplement-survey-stat-analysis/) · English / 한국어 toggle at the top right
 
 Companion dashboard to a business-anthropology ("Thick Data") course project on multivitamin purchase behaviour. It re-analyses an anonymous consumer survey of **155 respondents (137 supplement consumers, 89 multivitamin consumers)** collected by Marketing Management Team 2. The survey is a convenience sample, so every result is an **exploratory tendency** — not a population estimate or a causal claim.
 
@@ -35,19 +62,8 @@ Discriminant analysis (circular with clustering; small groups; overlaps with log
 
 ## Data and interpretation
 
-The dashboard contains aggregated results only (tables and statistics). The de-identified respondent-level data set and analysis code are not published in this repository. Survey quotation and publication were approved. Results depend on the sampling, item wording and exclusion rules described in each tab; "not significant" does not mean "no difference" for small groups (e.g. 18 non-consumers, 37 aged 50+).
+The statistical analysis dashboard contains aggregated results only. The consumer survey dashboard (`survey.html`) embeds de-identified respondent-level answers (155 rows, including sex and five age bands; no names, contacts or occupation) so that its filters work. The original spreadsheet and the Python analysis code are not published in this repository. Survey quotation and publication were approved. Results depend on the sampling, item wording and exclusion rules described in each tab; "not significant" does not mean "no difference" for small groups (e.g. 18 non-consumers, 37 aged 50+).
 
 ## Technical note
 
 Single-file HTML. Charts use Chart.js and network graphs use vis-network, both loaded from a CDN, so an internet connection is required.
-
----
-
-# 한국어 요약
-
-경영인류학(Thick Data) 과제의 일부로, 마케팅관리 2조 건강기능식품 설문(N=155)을 다시 분석한 **한국어·영어 전환형 인터랙티브 대시보드**입니다. 위의 "Open the interactive dashboard" 링크로 열 수 있습니다. 편의표집 설문이므로 모든 결과는 **탐색적 경향**이며 인과나 모집단 추정이 아닙니다.
-
-- 분석 9종: 상관, 요인, 신뢰도, 군집, 로지스틱 회귀, 최적화 척도법(MCA), 다차원 척도법, 네트워크, 특성분석. 각 분석에 n·방법 선택 이유·채택하지 않은 대안·결과·한계를 표시합니다.
-- 핵심: 연령 차이가 가장 안정적(50대 이상은 비정기 섭취·온라인몰 주구매가 적음), 태도는 원료·성분–효능 근거–성분표 비교 축, 뚜렷한 품목 조합 없음, 군집 4개는 고객 유형으로 말할 수 없음.
-- 진행하지 않은 분석: 판별분석, 컨조인트.
-- 저장소에는 집계 결과만 있으며, 개인 응답 단위 데이터와 코드는 공개하지 않습니다.
