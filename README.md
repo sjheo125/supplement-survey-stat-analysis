@@ -9,7 +9,7 @@
 설문에서 누가 무엇을 어떻게 사고 먹는지 한눈에 보는 화면입니다. 섭취 그룹·연령대·성별·군집으로 걸러 볼 수 있습니다.
 
 - **종합 요약**: 섭취율, 종합비타민 섭취율, 구매 채널, 전환 경험 등 주요 수치
-- **코호트·채널·쇼츠 이탈**: 종합비타민과 다른 건기식 섭취자 비교, 정보원별 전환 경험, 30·40대와 60대 이상의 차이
+- **코호트·채널·전환**: 종합비타민과 다른 건기식 섭취자 비교, 정보원별 전환 경험, 30·40대와 60대 이상의 차이
 - **제형·구독·지불 의향**: 선호 제형, 구매 형태와 구매 단위, 추가 지불 의향
 - **고객 세분화**: K-평균 4개 군집의 태도·행동 비교. 통계분석에서 군집이 불안정한 것으로 나와(ARI 0.34) **참고용**이며 고객 유형으로 확정할 수 없습니다
 - **말 vs 행동 괴리**: 설문 응답과 인터뷰에서 들은 이야기가 다른 지점(해석)
@@ -53,7 +53,7 @@ Companion dashboard to a business-anthropology ("Thick Data") course project on 
 Filters for intake group, age, sex and cluster sit above the tabs; summary figures and charts recalculate, while some explanatory text and comparison tables are fixed.
 
 1. **Overview** — summary cards, cross-check against the interviews, attitude ranking (5-point items) and sample profile.
-2. **Cohort, channel and short-video switching** — co-consumption, multivitamin vs other-supplement consumers, switching by main information source, ages 30–49 vs 60+, purchase channels and health concerns by sex.
+2. **Cohort, channel and switching** — co-consumption, multivitamin vs other-supplement consumers, switching by main information source, ages 30–49 vs 60+, purchase channels and health concerns by sex.
 3. **Form, subscription and willingness to pay** — preferred product form, importance of ease of intake, purchase model and unit, willingness to pay, and attitudes to new products.
 4. **Customer segments** — four K-means clusters with a positioning map, radar chart and comparison table. Reference only: the clusters are unstable (see the statistical analysis dashboard).
 5. **What people say vs what they do** — four gaps between survey answers and interview accounts (interpretation, not a test).
