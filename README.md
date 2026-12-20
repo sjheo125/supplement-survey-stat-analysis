@@ -14,6 +14,15 @@
 - **고객 세분화**: K-평균 4개 군집의 태도·행동 비교. 통계분석에서 군집이 불안정한 것으로 나와(ARI 0.34) **참고용**이며 고객 유형으로 확정할 수 없습니다
 - **말 vs 행동 괴리**: 설문 응답과 인터뷰에서 들은 이야기가 다른 지점(해석)
 
+- 핵심(탐색적):
+  - 종합비타민 섭취자의 93.3%(83/89명)가 2종 이상을 함께 먹습니다.
+  - 섭취자의 구매는 온라인 계열이 73.7%, 약국이 9.5%입니다.
+  - ‘효과를 못 느껴서’ 바꾼 비율은 종합비타민 섭취자 5.6%, 다른 건기식만 먹는 사람 22.9%입니다(p=0.0026).
+  - 유튜브·SNS가 주 정보원인 33명의 전환 경험은 93.9%입니다. 함께 나타난 것이며 인과는 아닙니다.
+  - 전문가 상담 뒤 구매 희망은 30·40대 5.3%, 60대 이상 27.8%입니다.
+  - 알약·캡슐 선호가 75.5%지만 섭취자의 30.7%는 매일 먹지 않습니다.
+  - 화제의 신제품을 먼저 사겠다는 응답은 9.0%, 믿는 브랜드를 다시 사겠다는 응답은 85.8%입니다.
+
 ## [2. 통계분석 대시보드 열기](https://sjheo125.github.io/supplement-survey-stat-analysis/) (한국어·영어 전환)
 
 - 분석 9종: 상관, 요인, 신뢰도, 군집, 로지스틱 회귀, 최적화 척도법(MCA), 다차원 척도법, 네트워크, 특성분석. 각 분석에 n·방법 선택 이유·채택하지 않은 대안·결과·한계를 표시합니다.
@@ -33,7 +42,17 @@
 
 Companion dashboard to a business-anthropology ("Thick Data") course project on multivitamin purchase behaviour. It re-analyses an anonymous consumer survey of **155 respondents (137 supplement consumers, 89 multivitamin consumers)** collected by Marketing Management Team 2. The survey is a convenience sample, so every result is an **exploratory tendency** — not a population estimate or a causal claim.
 
-## Ten dashboard views
+## Consumer survey dashboard: five views
+
+Filters for intake group, age, sex and cluster sit above the tabs; summary figures and charts recalculate, while some explanatory text and comparison tables are fixed.
+
+1. **Overview** — summary cards, cross-check against the interviews, attitude ranking (5-point items) and sample profile.
+2. **Cohort, channel and short-video switching** — co-consumption, multivitamin vs other-supplement consumers, switching by main information source, ages 30–49 vs 60+, purchase channels and health concerns by sex.
+3. **Form, subscription and willingness to pay** — preferred product form, importance of ease of intake, purchase model and unit, willingness to pay, and attitudes to new products.
+4. **Customer segments** — four K-means clusters with a positioning map, radar chart and comparison table. Reference only: the clusters are unstable (see the statistical analysis dashboard).
+5. **What people say vs what they do** — four gaps between survey answers and interview accounts (interpretation, not a test).
+
+## Statistical analysis dashboard: ten views
 
 1. **Overview** — summary, KPI bar, and the sample behind each analysis.
 2. **Correlation** (n=155) — Spearman ρ heatmap with FDR filter and |ρ| slider.
@@ -49,6 +68,18 @@ Companion dashboard to a business-anthropology ("Thick Data") course project on 
 Each analysis states its **n, why the method was chosen, alternatives not adopted, results, and limitations**. Tables can be sorted and filtered.
 
 ## Headline findings (exploratory)
+
+### Consumer survey dashboard
+
+- **Multivitamins are rarely taken alone.** 93.3% of multivitamin consumers (83 of 89) take two or more kinds of supplement.
+- **Buying is mostly online.** Online-based channels account for 73.7% of consumers' main purchases, pharmacies for 9.5%.
+- **Reasons for switching differ.** 5.6% of multivitamin consumers had switched because they felt no effect, against 22.9% of those taking only other supplements (p = 0.0026).
+- **Information source goes with switching.** 93.9% of the 33 who rely mainly on YouTube/social media had switched before. This is an association, not a cause.
+- **Ages differ.** A wish to buy after professional advice was reported by 5.3% of those aged 30–49 and 27.8% of those 60+.
+- **Liking pills is not daily intake.** 75.5% prefer tablets or capsules, yet 30.7% of consumers do not take supplements every day.
+- **Buyers are cautious.** 9.0% would try a much-talked-about new product first, while 85.8% would keep buying a brand they trust.
+
+### Statistical analysis dashboard
 
 - **Age differences hold up best.** Respondents aged 50+ were less likely to take supplements irregularly (OR 0.18) and to buy mainly online (OR 0.27) after adjusting for sex and other characteristics; irregular consumers took fewer types (9.5% vs 43.2% taking 4+), spent less and scored lower on label comparison.
 - **Attitudes centre on ingredients and evidence.** Ingredient information, efficacy evidence and label comparison form one factor (α = 0.68) and the hub of the attitude network.
