@@ -2,6 +2,8 @@
 
 [Open the interactive dashboard](https://sjheo125.github.io/supplement-survey-stat-analysis/) · English / 한국어 toggle at the top right
 
+[Open the consumer survey dashboard](https://sjheo125.github.io/supplement-survey-stat-analysis/survey.html) (Korean)
+
 Companion dashboard to a business-anthropology ("Thick Data") course project on multivitamin purchase behaviour. It re-analyses an anonymous consumer survey of **155 respondents (137 supplement consumers, 89 multivitamin consumers)** collected by Marketing Management Team 2. The survey is a convenience sample, so every result is an **exploratory tendency** — not a population estimate or a causal claim.
 
 ## Ten dashboard views

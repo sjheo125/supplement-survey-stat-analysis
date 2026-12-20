@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>건기식 설문(N=155) 분석 대시보드 — 센트룸 Thick Data 프로젝트</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f7f7;
+    --surface-hover: #f1f3f1;
+    --border: #e4e4e4;
+    --black: #111111;
+    --ink: #1a1a1a;
+    --muted: #555555;
+    --subtle: #888888;
+    --neon: #30ea03;
+    --green: #1a7a00;
+    --green-soft: #eafbe4;
+    --green-mid: #c5f3b4;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --rose: #dc2626;
+    --rose-soft: #fef2f2;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #fafafa;
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+  /* Top Header */
+  .topbar {
+    background: var(--black);
+    color: #fff;
+    padding: 24px 32px 20px;
+    border-bottom: 4px solid var(--neon);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .eyebrow {
+    color: var(--neon);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .topbar h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .topbar .sub {
+    color: #bdbdbd;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .topbar-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pill-neon { background: var(--neon); color: var(--black); }
+  .pill-dark { background: #262626; color: #e5e5e5; border: 1px solid #3a3a3a; }
+
+  /* Sticky Filter + Nav Bar */
+  .controls-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .controls-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .tab-btn:hover { background: var(--surface); color: var(--black); }
+  .tab-btn.active {
+    background: var(--black);
+    color: #fff;
+    border-color: var(--black);
+  }
+  .tab-btn.active .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--neon);
+    margin-right: 6px;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    font-size: 12.5px;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-label {
+    color: var(--subtle);
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  select {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+  select:focus { border-color: var(--green); }
+  .reset-btn {
+    margin-left: auto;
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid var(--green-mid);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .reset-btn:hover { background: #daf7d0; }
+  .live-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1320px;
+    margin: 24px auto 64px;
+    padding: 0 32px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Hero Banner */
+  .hero-note {
+    background: var(--black);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-note .tag { color: var(--neon); font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .hero-note .msg { font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .hero-note .warn { font-size: 12px; color: #bdbdbd; margin-top: 4px; }
+
+  /* Grid & Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--neon);
+  }
+  .kpi-card.dark-accent::before { background: var(--black); }
+  .kpi-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--black); letter-spacing: -0.02em; line-height: 1.1; }
+  .kpi-sub { font-size: 11.5px; color: var(--subtle); margin-top: 6px; line-height: 1.35; }
+  .kpi-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .kpi-badge.warn { background: var(--amber-soft); color: #92400e; }
+  .kpi-badge.alert { background: var(--rose-soft); color: var(--rose); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .card.soft { background: var(--surface); }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-eyebrow { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 0.04em; margin-bottom: 3px; }
+  .card-title { font-size: 16px; font-weight: 800; color: var(--black); line-height: 1.3; }
+  .card-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .stat-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--green-soft);
+    color: var(--green);
+    white-space: nowrap;
+  }
+
+  /* Soft green takeaway box inside cards */
+  .takeaway {
+    margin-top: 14px;
+    background: var(--green-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #1f3b17;
+    line-height: 1.5;
+  }
+  .takeaway strong { color: var(--green); }
+
+  /* Horizontal Bar Chart */
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 165px 1fr 78px; align-items: center; gap: 10px; font-size: 12.5px; }
+  .bar-row.wide-label { grid-template-columns: 195px 1fr 82px; }
+  .bar-label { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { background: #efefef; border-radius: 999px; height: 14px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--black); transition: width 0.35s ease; }
+  .bar-fill.green { background: var(--green); }
+  .bar-fill.neon { background: linear-gradient(90deg, #1a7a00, #30ea03); }
+  .bar-fill.muted { background: #9ca3af; }
+  .bar-fill.rose { background: #e11d48; }
+  .bar-fill.amber { background: #f59e0b; }
+  .bar-val { text-align: right; font-weight: 700; font-size: 12px; color: var(--black); white-space: nowrap; }
+
+  /* Diverging Bar (3040 vs 60+) */
+  .div-row { display: grid; grid-template-columns: 1fr 145px 1fr; align-items: center; gap: 10px; margin-bottom: 11px; font-size: 12px; }
+  .div-left { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .div-right { display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+  .div-track-l { width: 100%; max-width: 210px; height: 14px; background: #efefef; border-radius: 999px; display: flex; justify-content: flex-end; overflow: hidden; }
+  .div-track-r { width: 100%; max-width: 210px; height: 14px; background: #efefef; border-radius: 999px; display: flex; justify-content: flex-start; overflow: hidden; }
+  .div-mid { text-align: center; font-weight: 700; color: var(--ink); font-size: 12px; line-height: 1.25; }
+  .div-mid .pval { display: block; font-size: 10.5px; color: var(--green); font-weight: 700; }
+
+  /* Table */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 10px; border-bottom: 1px solid #ececec; text-align: left; }
+  th { background: var(--surface); font-weight: 700; color: var(--black); font-size: 12px; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:hover td { background: #fcfdfc; }
+  .hi-cell { font-weight: 800; color: var(--green); background: var(--green-soft); border-radius: 4px; padding: 2px 6px; display: inline-block; }
+  .lo-cell { font-weight: 700; color: #b91c1c; background: var(--rose-soft); border-radius: 4px; padding: 2px 6px; display: inline-block; }
+
+  /* Cluster cards */
+  .cluster-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cluster-card:hover { border-color: var(--black); transform: translateY(-2px); }
+  .cluster-card.selected { border-color: var(--green); background: #f8fff5; box-shadow: 0 4px 16px rgba(26,122,0,0.12); }
+  .cluster-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .cluster-name { font-size: 14.5px; font-weight: 800; color: var(--black); margin: 4px 0 6px; line-height: 1.3; }
+  .cluster-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cluster-map-tag {
+    margin-top: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* Gap / Tension Cards */
+  .tension-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 22px; }
+  .tension-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .vs-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .vs-col {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 12.5px;
+  }
+  .vs-col.act { background: #141414; color: #f3f3f3; }
+  .vs-col .lbl { font-size: 11px; font-weight: 800; margin-bottom: 4px; color: var(--subtle); }
+  .vs-col.act .lbl { color: var(--neon); }
+
+  /* Interview Checklist */
+  .q-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .q-item:hover { border-color: var(--border); }
+  .q-item input { margin-top: 4px; accent-color: var(--green); width: 16px; height: 16px; cursor: pointer; }
+  .q-item.checked { opacity: 0.6; text-decoration: line-through; background: var(--green-soft); }
+  .q-tag { display: inline-block; font-size: 11px; font-weight: 800; color: var(--green); margin-bottom: 3px; }
+
+  /* Print Button */
+  .btn-print {
+    background: transparent;
+    border: 1px solid #444;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-print:hover { background: #262626; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 780px) {
+    .topbar, .controls-inner, main { padding-left: 16px; padding-right: 16px; }
+    .grid-2, .grid-3, .grid-4, .tension-grid, .vs-box { grid-template-columns: 1fr; }
+    .bar-row, .bar-row.wide-label { grid-template-columns: 120px 1fr 68px; }
+  }
+  @media print {
+    .controls-wrap, .btn-print { display: none !important; }
+    .tab-panel { display: block !important; page-break-after: always; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="eyebrow mono">THICK DATA × QUANTITATIVE DASHBOARD · INTEGRATED DATA</div>
+      <h1>건강기능식품 소비자 설문 분석 대시보드</h1>
+      <div class="sub">센트룸 한국 멀티비타민 판매 1위 프로젝트 · 마케팅관리 2조 설문 원자료 기반 (2026.11.16~21, 전체 N=155 유지)</div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill pill-neon mono">N = 155 (섭취 137 · 비섭취 18)</span>
+      <span class="pill pill-dark mono">K-Means k=4</span>
+      <a class="pill pill-neon" style="text-decoration:none" href="./">통계분석 대시보드 →</a>
+      <button class="btn-print" onclick="window.print()">전체 리포트 인쇄 / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="controls-wrap">
+  <div class="controls-inner">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview"><span class="dot"></span>1. 종합 요약</button>
+      <button class="tab-btn" data-tab="cohort"><span class="dot"></span>2. 코호트 · 채널 · 쇼츠 이탈</button>
+      <button class="tab-btn" data-tab="product"><span class="dot"></span>3. 제형 · 구독 · WTP</button>
+      <button class="tab-btn" data-tab="clusters"><span class="dot"></span>4. 고객 세분화 (4개 군집)</button>
+      <button class="tab-btn" data-tab="thick"><span class="dot"></span>5. 말 vs 행동 괴리</button>
+    </nav>
+    <div class="filters">
+      <span class="live-count mono" id="liveCount">표시 표본: 155 / 155명 (섭취 137)</span>
+      <div class="filter-group">
+        <span class="filter-label">섭취 그룹</span>
+        <select id="fGroup">
+          <option value="ALL">전체 (155)</option>
+          <option value="종합비타민">종합비타민 섭취자 (89)</option>
+          <option value="타 건기식">타 건기식만 섭취자 (48)</option>
+          <option value="비섭취자">비섭취자 (18)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">연령대</span>
+        <select id="fAge">
+          <option value="ALL">전체 연령</option>
+          <option value="30·40대">30·40대 (114)</option>
+          <option value="60대 이상">60대 이상 (36)</option>
+          <option value="기타(20·50대)">20대·50대 (5)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">성별</span>
+        <select id="fSex">
+          <option value="ALL">전체 성별</option>
+          <option value="남성">남성 (84)</option>
+          <option value="여성">여성 (71)</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">고객 군집</span>
+        <select id="fCluster">
+          <option value="ALL">전체 4개 군집</option>
+          <option value="1">유형 1. 브랜드 안심·충성형 (24)</option>
+          <option value="2">유형 2. 편의중시·방치위험형 (53)</option>
+          <option value="3">유형 3. 고관여 성분·근거형 (43)</option>
+          <option value="4">유형 4. 실속 가성비·다종형 (35)</option>
+        </select>
+      </div>
+      <button class="reset-btn" id="resetBtn">필터 초기화</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="hero-note">
+      <div>
+        <div class="tag mono">EXECUTIVE SUMMARY · INTEGRATED DATA CROSS-CHECK</div>
+        <div class="msg">종합비타민의 '안심 소비 · 중복 병용 · 쇼츠 이탈'은 수치로 확인 — 60대+ 분화와 알약·가격 장벽은 현장 재확인 필요</div>
+        <div class="warn">표본 주의: 30대 49.0% · 40대 24.5% · 60대+ 23.2% 중심 편의표본(20대 4명 · 50대 1명 공백). 브랜드 문항은 없어 종합비타민(n=89)을 핵심 프록시로 분석.</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="grid-3">
+      <div class="card soft">
+        <div class="card-eyebrow mono">CHECK 1 · VALIDATION</div>
+        <div class="card-title">40대 인터뷰 3대 가설 정량 확인</div>
+        <ul style="margin:12px 0 0 18px; font-size:13px; color:#333; line-height:1.7;">
+          <li><strong>병용·중복:</strong> 종합비타민(n=89) <strong>93.3%</strong> 2종+ 병용, <strong>50.6%</strong> 비타민D·칼슘·마그네슘 중복</li>
+          <li><strong>심리적 안심:</strong> 효과 미체감 전환 <strong>5.6%</strong> vs 타 건기식 22.9% (<em>p=0.0026</em>)</li>
+          <li><strong>쇼츠 흔들림:</strong> SNS 정보군 전환 경험률 <strong>93.9%</strong> (<em>p=0.0469</em>), 충성 인식(4.12)과 괴리</li>
+          <li><strong>온라인 쏠림:</strong> 온라인 계열 <strong>73.7%</strong> vs 약국 9.5% (40대 약국 3.3%)</li>
+        </ul>
+        <div class="takeaway"><strong>센트룸 시사점:</strong> 인터뷰 1~4에서 나온 핵심 패턴이 개인 특수 사례가 아닌 시장 구조임을 1차 검증.</div>
+      </div>
+
+      <div class="card soft">
+        <div class="card-eyebrow mono">CHECK 2 · EXPANSION</div>
+        <div class="card-title">40대 너머의 시장 분화 &amp; 4개 군집</div>
+        <ul style="margin:12px 0 0 18px; font-size:13px; color:#333; line-height:1.7;">
+          <li><strong>60대+(n=36):</strong> 전문가 상담 희망 <strong>27.8%</strong>(3040 5.3%, <em>p=0.0001</em>), 창고·약국 36.4%, SNS 단 2.8%</li>
+          <li><strong>성별 분화:</strong> 남성 피로·활력 <strong>51.2%</strong> vs 여성 면역력 <strong>40.8%</strong>; 여성·60대+는 섭취편의 중시</li>
+          <li><strong>4개 군집:</strong> ①브랜드안심(15.5%) ②편의·방치(34.2%) ③근거검증(27.7%) ④가성비(22.6%)</li>
+          <li><strong>인터뷰 매핑:</strong> 인터뷰 1→④, 2→①, 3→② 대응 (③은 미탐색 고가치층)</li>
+        </ul>
+        <div class="takeaway"><strong>센트룸 시사점:</strong> ③근거검증형(WTP 10%+ 65%)은 COSMOS 타깃, ②편의·방치형(34%)은 최대 볼륨 회복 구간.</div>
+      </div>
+
+      <div class="card soft">
+        <div class="card-eyebrow mono">CHECK 3 · TENSION (말 vs 행동)</div>
+        <div class="card-title">신제품·구독 가설의 현실 점검</div>
+        <ul style="margin:12px 0 0 18px; font-size:13px; color:#333; line-height:1.7;">
+          <li><strong>제형 역설:</strong> 알약·캡슐 선호 <strong>75.5%</strong>(비알약 8.4%), 단 섭취자 <strong>30.7%</strong>는 비정기·방치</li>
+          <li><strong>구매·구독:</strong> 2~3개월분 <strong>75.2%</strong>, 단품·대용량 <strong>67.1%</strong> vs 맞춤 소분 구독 12.9%</li>
+          <li><strong>가격 장벽:</strong> 추가 지불(WTP) 10% 미만·없음 <strong>45.8%</strong>, 10~20% 미만 34.8%</li>
+          <li><strong>보수적 시장:</strong> 신제품 시도 <strong>9.0%</strong>(부정 71.0%) vs 브랜드 충성 85.8%</li>
+        </ul>
+        <div class="takeaway"><strong>다음 검증(12/14 확정):</strong> 잔여 이탈자 1명·헤일리온 의학부 1명 인터뷰와 매대 관찰 후 전략 확정.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">LIKERT RANKING · 5점 척도</div>
+            <div class="card-title">선택 기준 · 구매 태도 평균 순위 (필터 실시간 연동)</div>
+            <div class="card-desc">직선응답(18명) 제외 시 최대 차이 0.11점 → 전체 N=155 유지 타당성 확보</div>
+          </div>
+          <span class="stat-chip mono" id="likertBadge">N=155</span>
+        </div>
+        <div class="bar-list wide-label" id="likertBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">SAMPLE PROFILE · 필터 연동</div>
+            <div class="card-title">섭취 빈도 · 월 지출액 · 인구 구성 요약</div>
+            <div class="card-desc">선택된 필터 조건에 따른 응답자 분포</div>
+          </div>
+          <span class="stat-chip mono" id="demoBadge">전체</span>
+        </div>
+        <div id="profileSummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: COHORT & CHANNEL ==================== -->
+  <section id="tab-cohort" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 1 · CO-OCCURRENCE (장바구니 분석)</div>
+            <div class="card-title">섭취 품목 순위 및 종합비타민 동시섭취율</div>
+            <div class="card-desc">종합비타민 섭취자(n=89) 중 단독 섭취는 6.7%뿐 — 93.3%가 2종 이상 병용</div>
+          </div>
+          <span class="stat-chip mono">중복 핵심: 비타민D계 50.6%</span>
+        </div>
+        <div class="bar-list" id="coOccurBars"></div>
+        <div class="takeaway"><strong>Insight 2 연결:</strong> 종합비타민 + 유산균 + 오메가3 3종 동시 섭취 32.6%(29명), 비타민D·칼슘·마그네슘까지 4종 동시 섭취 23.6%(21명). 절반 이상이 지용성·미네랄 중복 구간에 노출됨.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 1 · COHORT COMPARISON (전체 기준 검정)</div>
+            <div class="card-title">종합비타민(n=89) vs 타 건기식(n=48) 핵심 차이</div>
+            <div class="card-desc">종합비타민은 '효과 체감'보다 '브랜드 신뢰 기반 안전망'으로 소비</div>
+          </div>
+          <span class="stat-chip mono">Welch t / Chi²</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>비교 지표</th><th class="num">종합비타민(89)</th><th class="num">타 건기식(48)</th><th class="num">p-value</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>효과 미체감 전환 (Q7)</strong></td><td class="num"><span class="hi-cell">5.6%</span></td><td class="num"><span class="lo-cell">22.9%</span></td><td class="num mono"><strong>0.0026</strong></td></tr>
+              <tr><td>원료·성분 중요도 (Q10)</td><td class="num">3.97</td><td class="num"><strong>4.35</strong></td><td class="num mono"><strong>0.0034</strong></td></tr>
+              <tr><td>효능 객관적 근거 (Q9)</td><td class="num">3.89</td><td class="num"><strong>4.17</strong></td><td class="num mono"><strong>0.0251</strong></td></tr>
+              <tr><td>성분표 직접 비교 (Q16a)</td><td class="num">3.56</td><td class="num">3.88</td><td class="num mono">0.0666</td></tr>
+              <tr><td><strong>브랜드 신뢰도 (Q11)</strong></td><td class="num"><span class="hi-cell">4.04 (1위)</span></td><td class="num">3.88</td><td class="num mono">0.2752</td></tr>
+              <tr><td>핵심 고민: 피로·활력 (Q14)</td><td class="num"><strong>43.8%</strong></td><td class="num">27.1%</td><td class="num mono">0.0541</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="takeaway"><strong>Insight 1 검증:</strong> 타 건기식은 효과가 안 느껴지면 22.9%가 바꾸지만, 종합비타민은 5.6%만 바꾼다. 대신 원료·성분(31.5%), 가성비(22.5%), 신뢰 추천(14.6%) 같은 <strong>외부 정보</strong>로 교체한다.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 2 · INSIGHT 3 KILLER CHART</div>
+            <div class="card-title">정보원별 제품 전환 경험률(%) vs 자기인식 브랜드 충성도</div>
+            <div class="card-desc">SNS·유튜브 정보군은 '충성도 4.12점'이라 답하면서도 실제로는 93.9%가 교체 경험</div>
+          </div>
+          <span class="stat-chip mono">SNS vs 비SNS p=0.0469</span>
+        </div>
+        <div id="infoSwitchChart"></div>
+        <div class="takeaway"><strong>약한 신호 (Weak Signal):</strong> 30·40대 사무직 남성 3명(1.9%)이 기타 정보원에 <strong>'AI / ai활용'</strong>을 자발적으로 기입했으며 전원 온라인몰에서 구매함.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 2 · GENERATION DIVIDE</div>
+            <div class="card-title">30·40대(n=114) vs 60대 이상(n=36) 시장 분화</div>
+            <div class="card-desc">40대 인터뷰만으로 보지 못한 시니어 오프라인·전문가 상담 시장 확인</div>
+          </div>
+          <span class="stat-chip mono">전 항목 p&lt;0.05</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; margin-bottom:10px; padding:0 8px;">
+          <span style="color:var(--black);">◀ 30·40대 (n=114 / 섭취 99)</span>
+          <span style="color:var(--green);">60대 이상 (n=36 / 섭취 33) ▶</span>
+        </div>
+        <div id="genDiverging"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">CHANNEL MIX · 필터 연동</div>
+            <div class="card-title">주 구매 채널 분포 (Q5, 섭취자 기준)</div>
+          </div>
+          <span class="stat-chip mono" id="chBadge">n=137</span>
+        </div>
+        <div class="bar-list" id="channelBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">GENDER CONCERN · 성별 핵심 고민</div>
+            <div class="card-title">성별 건강 고민(Q14) 극명한 분화</div>
+            <div class="card-desc">남성 피로·활력(p=0.0003) vs 여성 면역력(p=0.0016)</div>
+          </div>
+          <span class="stat-chip mono">포맨 vs 포우먼 소구</span>
+        </div>
+        <div id="genderConcernChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PRODUCT & WTP ==================== -->
+  <section id="tab-product" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 3 · FORM FACTOR &amp; CONVENIENCE</div>
+            <div class="card-title">선호 제형(Q15) 분포 &amp; 섭취 편의(Q12) 숨은 세그먼트</div>
+            <div class="card-desc">주류는 알약·캡슐(75.5%)이나, 여성·60대+에서 섭취 편의 중요도가 압도적으로 높음</div>
+          </div>
+          <span class="stat-chip mono" id="formBadge">N=155</span>
+        </div>
+        <div class="bar-list" id="formBars"></div>
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid #eee;">
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:10px;">섭취 편의 중요도(Q12, 5점) 집단별 비교 — 평균(3.31)의 함정</div>
+          <div class="bar-list" id="convCompareBars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 3 · PURCHASE MODEL &amp; UNIT</div>
+            <div class="card-title">희망 구매 형태(Q18) &amp; 현재 구매 단위(Q4)</div>
+            <div class="card-desc">비구독 일반 구매(단품+대용량) 67.1% · 2~3개월분 구매가 75.2% 표준</div>
+          </div>
+          <span class="stat-chip mono" id="q18Badge">N=155</span>
+        </div>
+        <div class="bar-list" id="q18Bars"></div>
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid #eee;">
+          <div style="font-size:12.5px; font-weight:800; margin-bottom:10px;">현재 1회 구매 단위 (Q4, 섭취자 기준)</div>
+          <div class="bar-list" id="q4Bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 3 · WILLINGNESS TO PAY (Q17)</div>
+            <div class="card-title">개선 신제품 추가 지불 의향(WTP) 분포</div>
+            <div class="card-desc">45.8%가 10% 미만·없음 — 10~20% 미만까지 누적 80.6%</div>
+          </div>
+          <span class="stat-chip mono" id="wtpBadge">평균 2.68 / 5</span>
+        </div>
+        <div class="bar-list" id="wtpBars"></div>
+        <div class="takeaway"><strong>가격 현실 점검:</strong> 개인 맞춤형 소분 구독 희망자(n=20)도 WTP 평균은 2.60(10%+ 55%)으로 가격 저항이 존재. 반면 정기구독 희망자(n=12)는 3.08(10%+ 66.7%), 유형 3(근거검증형)은 10%+가 65.1%로 가장 높음.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">STEP 3 · CONSERVATIVE MARKET</div>
+            <div class="card-title">극도로 보수적인 건기식 시장 구조 (Q16b vs Q16e)</div>
+            <div class="card-desc">화제 신제품 시도 9.0% vs 믿은 브랜드 재구매 85.8%</div>
+          </div>
+          <span class="stat-chip mono">라인 확장 유리</span>
+        </div>
+        <div id="conservativeChart"></div>
+        <div class="takeaway"><strong>센트룸 브랜드 자산:</strong> 소비자는 낯선 신규 브랜드 실험을 극도로 꺼린다(부정 71.0%). 신제품 아이디어는 별도 브랜드보다 <strong>'세계 1위 센트룸의 신뢰'</strong>를 업은 라인 확장이 유리하다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: CLUSTERS ==================== -->
+  <section id="tab-clusters" class="tab-panel">
+    <div class="hero-note" style="margin-bottom:16px;">
+      <div>
+        <div class="tag mono">STEP 4 · K-MEANS++ SEGMENTATION (10 ATTITUDE ITEMS · 100 RESTARTS · N=155)</div>
+        <div class="msg">태도·선택기준 10개 문항으로 4개 고객 군집 도출 — 인터뷰 1·2·3이 서로 다른 3개 군집에 정확히 대응</div>
+        <div class="warn">아래 군집 카드를 클릭하면 우측 레이더 차트에서 비교 강조되고, 상단 필터로 해당 군집만 상세 탐색할 수 있습니다. (SSE=1104.7, Silhouette=0.111)</div>
+      </div>
+    </div>
+
+    <div class="grid-4" id="clusterCards"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">2D SEGMENT POSITIONING MAP</div>
+            <div class="card-title">성분·근거 검증축 × 가격·가성비 민감축 포지셔닝 맵</div>
+            <div class="card-desc">원 크기 = 군집 규모(명) · 점 = 개별 응답자 155명 분포 · 핀 = 인터뷰 대상자 위치</div>
+          </div>
+          <span class="stat-chip mono">니즈·구매자 지도</span>
+        </div>
+        <div id="scatterSvgWrap" style="width:100%;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-eyebrow mono">CLUSTER ATTITUDE RADAR</div>
+            <div class="card-title">4개 군집 핵심 태도 프로파일 비교 (5점 척도)</div>
+            <div class="card-desc">카드를 클릭해 특정 군집을 강조 비교하세요</div>
+          </div>
+          <span class="stat-chip mono" id="radarSelectedLabel">전체 4군집 비교</span>
+        </div>
+        <div id="radarSvgWrap" style="width:100%; display:flex; justify-content:center;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-eyebrow mono">FULL CLUSTER COMPARISON TABLE</div>
+          <div class="card-title">4개 고객 군집 행동 · 채널 · 인구 · 인터뷰 매핑 요약표</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>유형 1. 브랜드 안심·충성형<br><span class="mono" style="font-weight:500;color:#666;">24명 (15.5%)</span></th>
+              <th>유형 2. 편의중시·방치위험형<br><span class="mono" style="font-weight:500;color:#666;">53명 (34.2%, 최대)</span></th>
+              <th>유형 3. 고관여 성분·근거형<br><span class="mono" style="font-weight:500;color:#666;">43명 (27.7%)</span></th>
+              <th>유형 4. 실속 가성비·다종형<br><span class="mono" style="font-weight:500;color:#666;">35명 (22.6%)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>핵심 태도</strong></td><td>가격민감 최저(2.38), 브랜드충성(4.21)·건강투자(3.92) 높음</td><td>섭취편의 높음(3.70), 건강투자(3.25)·충성(3.79) 낮음</td><td>원료(4.84)·브랜드(4.58)·근거(4.56)·성분비교(4.44) 최상</td><td>최저가(4.54)·가격(4.06) 최고, 브랜드(3.31)·신제품(1.51) 최저</td></tr>
+            <tr><td><strong>종합비타민 비율</strong></td><td><span class="hi-cell">87.0% (1위)</span></td><td><strong>68.2%</strong> (2위)</td><td>54.1%</td><td>57.6%</td></tr>
+            <tr><td><strong>매일 섭취 / 비섭취</strong></td><td>62.5% / 4.2%</td><td><span class="lo-cell">45.3% (최저)</span> / 17.0%</td><td>69.8% / 14.0%</td><td><span class="hi-cell">74.3% (최고)</span> / 5.7%</td></tr>
+            <tr><td><strong>4종+ / 월 5만+</strong></td><td>21.7% / 17.4%</td><td>20.5% / 22.7%</td><td>43.2% / <span class="hi-cell">37.8% (최고)</span></td><td><span class="hi-cell">45.5% (최고)</span> / 24.2%</td></tr>
+            <tr><td><strong>WTP (평균 / 10%+)</strong></td><td><strong>2.88</strong> / 58.3%</td><td>2.58 / 49.1%</td><td>2.86 / <span class="hi-cell">65.1% (최고)</span></td><td>2.46 / <span class="lo-cell">45.7% (최저)</span></td></tr>
+            <tr><td><strong>인구 · 채널</strong></td><td>30대 63% · 온라인 57%</td><td>여성 51% · <strong>60대+ 34%</strong></td><td><strong>여성 56%</strong> · 온라인 76%</td><td><strong>남성 71% · 3040 86%</strong> · 약국 0%</td></tr>
+            <tr><td><strong>정보원 1위</strong></td><td><strong>SNS·유튜브 (38%)</strong></td><td>가족·지인 (25%)</td><td><strong>약사·의사 전문가 (33%)</strong></td><td><strong>포털·블로그 (40%)</strong></td></tr>
+            <tr><td><strong>전환 이유 1위</strong></td><td>미전환(35%) · 추천(26%)</td><td>원료(27%) · 추천(20%)</td><td><strong>원료·성분 (41%)</strong></td><td><strong>저렴·가성비 (52%)</strong></td></tr>
+            <tr><td><strong>인터뷰 매핑</strong></td><td><strong>인터뷰 2</strong> (센트룸 복용 40대 남)</td><td><strong>인터뷰 3</strong> (방치 40대 워킹맘)</td><td><strong>미탐색 고가치층</strong> (의학부·COSMOS)</td><td><strong>인터뷰 1</strong> (건기식 MD)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: THICK DATA TENSION & INTERVIEW ==================== -->
+  <section id="tab-thick" class="tab-panel">
+    <div class="card-header" style="margin-bottom:14px;">
+      <div>
+        <div class="card-eyebrow mono">STEP 5 · THICK DATA CORE ANALYSIS</div>
+        <div class="card-title" style="font-size:20px;">설문(말) vs 인터뷰(행동) 4대 괴리 매트릭스</div>
+        <div class="card-desc">백영재 교수님 수업 원칙("말은 거짓말해도 행동은 거짓말 안 함")에 따라 설문과 현장 발화의 충돌 지점을 정리</div>
+      </div>
+    </div>
+
+    <div class="tension-grid">
+      <div class="tension-card">
+        <div class="card-eyebrow mono">TENSION 01 · 성분 확인의 괴리</div>
+        <div class="card-title">"성분표를 비교한다"지만, 몇 개 먹는지도 헷갈린다</div>
+        <div class="vs-box">
+          <div class="vs-col"><div class="lbl">설문의 '말' (N=155)</div>원료·성분 중요도 <strong>4.14점(1위)</strong>, 성분표 직접 비교 <strong>60.6% 동의</strong></div>
+          <div class="vs-col act"><div class="lbl">인터뷰 '행동' + 데이터 균열</div>약사: "성분 역할 안 찾아봄" / 설문 내에서도 <strong>Q2 개수 vs Q6 품목 불일치 31.4%</strong></div>
+        </div>
+        <div class="takeaway"><strong>해석:</strong> 정밀 비교가 아니라 쇼츠·요약표 30초를 보고 '비교했다'고 자기합리화할 가능성.</div>
+      </div>
+
+      <div class="tension-card">
+        <div class="card-eyebrow mono">TENSION 02 · 제형 · 방치의 괴리</div>
+        <div class="card-title">"알약이 좋다"지만, 3명 중 1명은 매일 못 먹는다</div>
+        <div class="vs-box">
+          <div class="vs-col"><div class="lbl">설문의 '말' (N=155)</div>알약·캡슐 선호 <strong>75.5%</strong>, 섭취편의 <strong>3.31점(최하위)</strong>, 불편 전환 1.5%</div>
+          <div class="vs-col act"><div class="lbl">인터뷰 '행동' + 데이터 균열</div>인터뷰 3: "크고 약맛 나 방치" / 설문에서도 <strong>여성(3.66)·60대+(3.75) 편의 중시</strong>, 비정기 30.7%</div>
+        </div>
+        <div class="takeaway"><strong>해석:</strong> 먹기 불편하면 '다른 브랜드로 전환(Q7)'하는 게 아니라 '서랍에 방치해 재구매 중단'.</div>
+      </div>
+
+      <div class="tension-card">
+        <div class="card-eyebrow mono">TENSION 03 · 브랜드 충성의 괴리</div>
+        <div class="card-title">"믿는 브랜드만 산다"지만, 쇼츠 보면 94%가 갈아탄다</div>
+        <div class="vs-box">
+          <div class="vs-col"><div class="lbl">설문의 '말' (N=155)</div>브랜드 충성 <strong>4.06점(85.8% 동의)</strong>, 신제품 시도 비동의 71.0%</div>
+          <div class="vs-col act"><div class="lbl">인터뷰 '행동' + 데이터 균열</div>인터뷰 2: "유튜버 '안 사요'에 흔들" / 실제 섭취자 <strong>82.5% 전환 경험(SNS군 93.9%)</strong></div>
+        </div>
+        <div class="takeaway"><strong>해석:</strong> 건기식 충성도는 적극적 팬심이 아니라 '관성적 안전망' → 불안을 건드리는 순간 붕괴.</div>
+      </div>
+
+      <div class="tension-card">
+        <div class="card-eyebrow mono">TENSION 04 · 맞춤형 구독의 괴리</div>
+        <div class="card-title">"통합 팩을 원한다"지만, 맞춤형 구독은 12.9%뿐</div>
+        <div class="vs-box">
+          <div class="vs-col"><div class="lbl">설문의 '말' (N=155)</div>개인 맞춤형 구독 희망 <strong>12.9%</strong>, 단품·할인 대용량 <strong>67.1%</strong>, 2~3개월분 75.2%</div>
+          <div class="vs-col act"><div class="lbl">인터뷰 '행동' + 데이터 균열</div>인터뷰 1·2·3 전원: "성분 중복 없는 하루 한 번 통합 팩 희망"</div>
+        </div>
+        <div class="takeaway"><strong>해석:</strong> 원하는 건 '비싼 월간 구독 계약'이 아니라 '중복 걱정 없는 간편한 한 번 복용'과 합리적 번들.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATA = [{"id":1,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"효과 미체감","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":3,"info":"포털·블로그·커뮤니티","q14":"체중·체지방 관리","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":3,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":2,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3"],"sw":"신뢰 브랜드·추천","switched":1,"q8":2,"q9":5,"q10":4,"q11":4,"q12":2,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":5,"q18":"전문가 상담 후 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":3,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","단백질 보충제"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":3,"info":"포털·블로그·커뮤니티","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":4,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","밀크시슬(간 건강)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":3,"q10":3,"q11":3,"q12":2,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":3,"q16c":5,"q16d":2,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":5,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","밀크시슬(간 건강)","기타"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":3,"q10":4,"q11":4,"q12":1,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"상관없다","q16a":5,"q16b":5,"q16c":5,"q16d":3,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":6,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"1개월분","ch":"해외직구","online":1,"items":["종합비타민","유산균(프로바이오틱스)","체지방 감소"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":3,"q10":3,"q11":5,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"눈 건강","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":3,"q16e":4,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":7,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","홍삼","기타"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":5,"q10":5,"q11":4,"q12":4,"info":"AI 활용(기타)","q14":"간 건강","fm":"알약·캡슐","q16a":5,"q16b":4,"q16c":5,"q16d":5,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":8,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","밀크시슬(간 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":5,"q10":5,"q11":5,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":5,"q16d":5,"q16e":1,"q17":3,"q18":"정기구독(자동배송)","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":9,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["유산균(프로바이오틱스)","오메가3","루테인(눈 건강)","단백질 보충제","밀크시슬(간 건강)","체지방 감소"],"sw":"원료·성분 더 좋음","switched":1,"q8":5,"q9":5,"q10":5,"q11":5,"q12":5,"info":"포털·블로그·커뮤니티","q14":"면역력","fm":"구미·젤리·츄어블","q16a":5,"q16b":5,"q16c":5,"q16d":5,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":1,"c":3},{"id":10,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"1개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","오메가3"],"sw":"바꿔 본 적 없음","switched":0,"q8":1,"q9":5,"q10":5,"q11":5,"q12":5,"info":"약사·의사 전문가","q14":"피로·활력","fm":"구미·젤리·츄어블","q16a":3,"q16b":5,"q16c":4,"q16d":4,"q16e":2,"q17":5,"q18":"정기구독(자동배송)","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":11,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"기타","online":0,"items":["종합비타민","단백질 보충제"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":3,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"피로·활력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":4,"q16d":2,"q16e":1,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":12,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","단백질 보충제","콜라겐·이너뷰티","체지방 감소"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":3,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"여성","age":"20대 이하","ageGrp":"기타(20·50대)","sl8":0,"c":1},{"id":13,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"기타","switched":1,"q8":4,"q9":4,"q10":3,"q11":4,"q12":2,"info":"가족·지인 추천","q14":"피로·활력","fm":"구미·젤리·츄어블","q16a":2,"q16b":5,"q16c":2,"q16d":5,"q16e":2,"q17":1,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":14,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"1가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민"],"sw":"기타","switched":1,"q8":3,"q9":5,"q10":5,"q11":5,"q12":5,"info":"포털·블로그·커뮤니티","q14":"기타","fm":"알약·캡슐","q16a":3,"q16b":3,"q16c":4,"q16d":5,"q16e":2,"q17":4,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":15,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"효과 미체감","switched":1,"q8":4,"q9":4,"q10":5,"q11":3,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":3,"q16e":2,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":16,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","기타"],"sw":"효과 미체감","switched":1,"q8":2,"q9":5,"q10":5,"q11":5,"q12":1,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":3,"q16d":5,"q16e":2,"q17":4,"q18":"전문가 상담 후 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":17,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","콜라겐·이너뷰티"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":2,"q12":1,"info":"유튜브·SNS·인플루언서","q14":"피부·이너뷰티","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":5,"q16e":1,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":18,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)"],"sw":"원료·성분 더 좋음","switched":1,"q8":5,"q9":4,"q10":4,"q11":3,"q12":2,"info":"AI 활용(기타)","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":3,"q16e":2,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":19,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","루테인(눈 건강)","홍삼"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"눈 건강","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":1,"c":2},{"id":20,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"4~6개월분","ch":"기타","online":0,"items":["종합비타민","유산균(프로바이오틱스)","밀크시슬(간 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":1,"c":2},{"id":21,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민","비타민D·칼슘·마그네슘","단백질 보충제"],"sw":"효과 미체감","switched":1,"q8":4,"q9":5,"q10":4,"q11":4,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"구미·젤리·츄어블","q16a":4,"q16b":4,"q16c":3,"q16d":3,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":22,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"약사·의사 전문가","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":5,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":3,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":1,"c":3},{"id":23,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"1개월분","ch":"온라인몰·오픈마켓","online":1,"items":["오메가3","밀크시슬(간 건강)","체지방 감소"],"sw":"효과 미체감","switched":1,"q8":4,"q9":5,"q10":4,"q11":3,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":4,"q16e":2,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":24,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"약사·의사 전문가","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":3,"q16e":2,"q17":3,"q18":"정기구독(자동배송)","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":1,"c":2},{"id":25,"u":1,"m":0,"grp":"타 건기식","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"1개월분","ch":"온라인몰·오픈마켓","online":1,"items":["기타"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":5,"q11":4,"q12":2,"info":"포털·블로그·커뮤니티","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":1,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":26,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":5,"q11":5,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":27,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","밀크시슬(간 건강)","홍삼"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":3,"q10":4,"q11":3,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":3,"q18":"정기구독(자동배송)","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":28,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"1개월분","ch":"온라인몰·오픈마켓","online":1,"items":["오메가3","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":3,"q10":4,"q11":4,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":5,"q16c":2,"q16d":3,"q16e":1,"q17":4,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":29,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":2,"q10":2,"q11":5,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":1,"q16b":5,"q16c":2,"q16d":3,"q16e":1,"q17":4,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":30,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","밀크시슬(간 건강)","홍삼"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":5,"q11":3,"q12":3,"info":"약사·의사 전문가","q14":"피로·활력","fm":"상관없다","q16a":5,"q16b":3,"q16c":4,"q16d":5,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":31,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","단백질 보충제","밀크시슬(간 건강)"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":4,"q10":3,"q11":4,"q12":1,"info":"가족·지인 추천","q14":"피로·활력","fm":"상관없다","q16a":2,"q16b":4,"q16c":4,"q16d":5,"q16e":2,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":32,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"효과 미체감","switched":1,"q8":2,"q9":4,"q10":4,"q11":4,"q12":1,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":2,"q16d":4,"q16e":3,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":33,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","밀크시슬(간 건강)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":3,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"체중·체지방 관리","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":5,"q16d":5,"q16e":5,"q17":1,"q18":"정기구독(자동배송)","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":34,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","단백질 보충제","콜라겐·이너뷰티"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"장 건강·소화","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":5,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":35,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":4,"q10":4,"q11":3,"q12":4,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":3,"q16e":1,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":36,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["오메가3","비타민D·칼슘·마그네슘","기타"],"sw":"원료·성분 더 좋음","switched":1,"q8":5,"q9":3,"q10":5,"q11":4,"q12":3,"info":"포털·블로그·커뮤니티","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":5,"q16d":2,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":37,"u":1,"m":0,"grp":"타 건기식","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"1개월분","ch":"약국","online":0,"items":["단백질 보충제","콜라겐·이너뷰티"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"면역력","fm":"액상·앰플","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":2,"q18":"정기구독(자동배송)","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":1,"c":2},{"id":38,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":2,"q9":4,"q10":4,"q11":3,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":1,"q16d":5,"q16e":3,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":39,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","비타민D·칼슘·마그네슘","밀크시슬(간 건강)"],"sw":"효과 미체감","switched":1,"q8":4,"q9":5,"q10":3,"q11":4,"q12":5,"info":"쇼핑몰 리뷰·랭킹","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":1,"q17":4,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":40,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":4,"q10":3,"q11":4,"q12":1,"info":"가족·지인 추천","q14":"피로·활력","fm":"상관없다","q16a":2,"q16b":4,"q16c":3,"q16d":3,"q16e":1,"q17":1,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":41,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":3,"q10":4,"q11":4,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":2,"q16d":3,"q16e":3,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":42,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","단백질 보충제"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":5,"q10":5,"q11":5,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":3,"q16c":4,"q16d":5,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":43,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","루테인(눈 건강)"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":3,"q10":3,"q11":5,"q12":3,"info":"가족·지인 추천","q14":"피로·활력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"50대","ageGrp":"기타(20·50대)","sl8":0,"c":2},{"id":44,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","루테인(눈 건강)","밀크시슬(간 건강)"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":3,"q10":3,"q11":4,"q12":4,"info":"쇼핑몰 리뷰·랭킹","q14":"면역력","fm":"상관없다","q16a":3,"q16b":3,"q16c":3,"q16d":3,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":45,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":2,"info":"포털·블로그·커뮤니티","q14":"면역력","fm":"알약·캡슐","q16a":2,"q16b":3,"q16c":4,"q16d":3,"q16e":1,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":46,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"1개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","밀크시슬(간 건강)"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":3,"q10":3,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":47,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","체지방 감소"],"sw":"효과 미체감","switched":1,"q8":2,"q9":4,"q10":5,"q11":3,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"상관없다","q16a":4,"q16b":4,"q16c":3,"q16d":5,"q16e":4,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":48,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":5,"q10":5,"q11":5,"q12":2,"info":"가족·지인 추천","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":2,"q16d":4,"q16e":1,"q17":5,"q18":"정기구독(자동배송)","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":49,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"10만 원 이상","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","밀크시슬(간 건강)","콜라겐·이너뷰티"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":3,"q10":4,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"간 건강","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":2,"q18":"전문가 상담 후 구매","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":50,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)"],"sw":"신뢰 브랜드·추천","switched":1,"q8":2,"q9":4,"q10":4,"q11":4,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":4,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":51,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"기타(약국계)","online":0,"items":["종합비타민","유산균(프로바이오틱스)","기타"],"sw":"신뢰 브랜드·추천","switched":1,"q8":2,"q9":3,"q10":3,"q11":5,"q12":2,"info":"약사·의사 전문가","q14":"기타","fm":"알약·캡슐","q16a":4,"q16b":5,"q16c":3,"q16d":5,"q16e":2,"q17":2,"q18":"기타","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":1},{"id":52,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","단백질 보충제"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":3,"q10":4,"q11":4,"q12":2,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":53,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["비타민D·칼슘·마그네슘"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":3,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":1,"q17":3,"q18":"전문가 상담 후 구매","sex":"여성","age":"20대 이하","ageGrp":"기타(20·50대)","sl8":0,"c":4},{"id":54,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"4~5가지","heavy":1,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":4,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":55,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","기타"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"분말·스틱","q16a":5,"q16b":5,"q16c":3,"q16d":4,"q16e":3,"q17":4,"q18":"정기구독(자동배송)","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":56,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","루테인(눈 건강)"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":5,"q10":4,"q11":4,"q12":2,"info":"가족·지인 추천","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":4,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":57,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":5,"q10":5,"q11":5,"q12":5,"info":"쇼핑몰 리뷰·랭킹","q14":"간 건강","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":58,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"1가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민"],"sw":"기타","switched":1,"q8":4,"q9":4,"q10":3,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":2,"q16b":3,"q16c":3,"q16d":3,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":59,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)"],"sw":"바꿔 본 적 없음","switched":0,"q8":2,"q9":4,"q10":4,"q11":5,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":1},{"id":60,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["비타민D·칼슘·마그네슘","체지방 감소","기타"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":2,"q11":2,"q12":5,"info":"유튜브·SNS·인플루언서","q14":"체중·체지방 관리","fm":"상관없다","q16a":2,"q16b":4,"q16c":5,"q16d":2,"q16e":4,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":61,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","홍삼","콜라겐·이너뷰티"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":5,"q11":5,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":3,"q16d":5,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":62,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","밀크시슬(간 건강)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":5,"q12":4,"info":"약사·의사 전문가","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":4,"q17":2,"q18":"전문가 상담 후 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":63,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":5,"q10":5,"q11":3,"q12":5,"info":"유튜브·SNS·인플루언서","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":5,"q16c":3,"q16d":4,"q16e":2,"q17":4,"q18":"필요시 단품 구매","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":64,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":5,"q11":5,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":3,"q16d":4,"q16e":1,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":65,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["단백질 보충제","밀크시슬(간 건강)"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":4,"info":"쇼핑몰 리뷰·랭킹","q14":"피로·활력","fm":"상관없다","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":66,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","밀크시슬(간 건강)","홍삼"],"sw":"바꿔 본 적 없음","switched":0,"q8":2,"q9":4,"q10":4,"q11":4,"q12":3,"info":"가족·지인 추천","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":5,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":1},{"id":67,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"3만~5만 원 미만","q4":"7~12개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","밀크시슬(간 건강)","기타"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":5,"q10":5,"q11":2,"q12":2,"info":"쇼핑몰 리뷰·랭킹","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":2,"q16c":5,"q16d":4,"q16e":1,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":68,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":5,"q10":5,"q11":5,"q12":4,"info":"약사·의사 전문가","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":1,"q16d":4,"q16e":1,"q17":2,"q18":"전문가 상담 후 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":69,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","홍삼"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":5,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"액상·앰플","q16a":5,"q16b":4,"q16c":4,"q16d":5,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":70,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["유산균(프로바이오틱스)","체지방 감소"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":5,"q10":5,"q11":5,"q12":5,"info":"유튜브·SNS·인플루언서","q14":"혈당·혈행·콜레스테롤","fm":"상관없다","q16a":4,"q16b":4,"q16c":4,"q16d":5,"q16e":4,"q17":4,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":1,"c":3},{"id":71,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":4,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":3,"q16c":4,"q16d":3,"q16e":2,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":72,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":2,"info":"쇼핑몰 리뷰·랭킹","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":4,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":73,"u":1,"m":0,"grp":"타 건기식","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"기타","online":0,"items":["오메가3","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":4,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"피로·활력","fm":"상관없다","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":74,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","홍삼"],"sw":"섭취 불편","switched":1,"q8":4,"q9":3,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":4,"q16c":3,"q16d":5,"q16e":4,"q17":4,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":75,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","홍삼","콜라겐·이너뷰티"],"sw":"효과 미체감","switched":1,"q8":4,"q9":5,"q10":5,"q11":1,"q12":4,"info":"쇼핑몰 리뷰·랭킹","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":5,"q16e":1,"q17":5,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":76,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":5,"q10":5,"q11":4,"q12":4,"info":"약사·의사 전문가","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":4,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":77,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"4~6개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"TV·신문 광고","q14":"면역력","fm":"분말·스틱","q16a":5,"q16b":5,"q16c":5,"q16d":5,"q16e":5,"q17":1,"q18":"필요시 단품 구매","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":1,"c":3},{"id":78,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"H&B(올리브영)","online":0,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":1,"q9":4,"q10":2,"q11":4,"q12":4,"info":"쇼핑몰 리뷰·랭킹","q14":"피부·이너뷰티","fm":"구미·젤리·츄어블","q16a":2,"q16b":4,"q16c":2,"q16d":4,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":79,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["비타민D·칼슘·마그네슘","밀크시슬(간 건강)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":3,"q12":3,"info":"포털·블로그·커뮤니티","q14":"장 건강·소화","fm":"상관없다","q16a":4,"q16b":3,"q16c":4,"q16d":3,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":80,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민"],"sw":"바꿔 본 적 없음","switched":0,"q8":2,"q9":4,"q10":3,"q11":4,"q12":4,"info":"TV·신문 광고","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":1,"q17":5,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":81,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":3,"q11":3,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"액상·앰플","q16a":2,"q16b":4,"q16c":3,"q16d":3,"q16e":2,"q17":4,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":82,"u":1,"m":0,"grp":"타 건기식","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["오메가3","홍삼"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":5,"q10":5,"q11":5,"q12":2,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"상관없다","q16a":4,"q16b":5,"q16c":3,"q16d":3,"q16e":2,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":83,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":3,"q10":4,"q11":4,"q12":3,"info":"약사·의사 전문가","q14":"면역력","fm":"상관없다","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"20대 이하","ageGrp":"기타(20·50대)","sl8":0,"c":2},{"id":84,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"1만 원 미만","q4":"2~3개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","루테인(눈 건강)"],"sw":"섭취 불편","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":5,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":3,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":85,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","밀크시슬(간 건강)"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":5,"q10":4,"q11":4,"q12":1,"info":"포털·블로그·커뮤니티","q14":"간 건강","fm":"알약·캡슐","q16a":3,"q16b":5,"q16c":5,"q16d":4,"q16e":1,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":86,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","단백질 보충제","홍삼","체지방 감소"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":5,"q11":3,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"면역력","fm":"상관없다","q16a":5,"q16b":2,"q16c":5,"q16d":3,"q16e":1,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":87,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":5,"q10":5,"q11":5,"q12":5,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":5,"q16b":3,"q16c":5,"q16d":4,"q16e":1,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":88,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)"],"sw":"원료·성분 더 좋음","switched":1,"q8":2,"q9":5,"q10":5,"q11":5,"q12":5,"info":"약사·의사 전문가","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":5,"q16e":1,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":89,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["기타"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":5,"q10":5,"q11":5,"q12":5,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":4,"q16d":4,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":90,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["기타"],"sw":"효과 미체감","switched":1,"q8":4,"q9":4,"q10":4,"q11":5,"q12":3,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":3,"q16e":1,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":91,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","비타민D·칼슘·마그네슘","기타"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":5,"q11":4,"q12":2,"info":"가족·지인 추천","q14":"면역력","fm":"상관없다","q16a":5,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":92,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":5,"q18":"할인 대용량·묶음","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":1,"c":2},{"id":93,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"1개월분","ch":"약국","online":0,"items":["종합비타민","오메가3","루테인(눈 건강)","밀크시슬(간 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":2,"q9":5,"q10":5,"q11":5,"q12":2,"info":"약사·의사 전문가","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":5,"q16d":5,"q16e":5,"q17":5,"q18":"정기구독(자동배송)","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":94,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"1개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["유산균(프로바이오틱스)","오메가3","기타"],"sw":"효과 미체감","switched":1,"q8":5,"q9":5,"q10":5,"q11":5,"q12":5,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":1,"c":3},{"id":95,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":5,"q10":5,"q11":5,"q12":4,"info":"약사·의사 전문가","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":4,"q17":3,"q18":"전문가 상담 후 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":96,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","루테인(눈 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":1,"q9":4,"q10":4,"q11":3,"q12":1,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":4,"q16d":4,"q16e":1,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":97,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":3,"q10":3,"q11":3,"q12":3,"info":"약사·의사 전문가","q14":"장 건강·소화","fm":"알약·캡슐","q16a":3,"q16b":3,"q16c":3,"q16d":3,"q16e":3,"q17":1,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":1,"c":2},{"id":98,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"10만 원 이상","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","밀크시슬(간 건강)"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":3,"q10":5,"q11":5,"q12":3,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":5,"q16c":3,"q16d":4,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":3},{"id":99,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":4,"q10":4,"q11":4,"q12":3,"info":"가족·지인 추천","q14":"관절·뼈","fm":"상관없다","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":4,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":100,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":5,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":3,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":101,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["비타민D·칼슘·마그네슘","밀크시슬(간 건강)","기타"],"sw":"효과 미체감","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"AI 활용(기타)","q14":"피로·활력","fm":"상관없다","q16a":2,"q16b":3,"q16c":4,"q16d":3,"q16e":1,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":1,"c":2},{"id":102,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":3,"q10":4,"q11":3,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"기타","fm":"상관없다","q16a":4,"q16b":5,"q16c":4,"q16d":3,"q16e":1,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":103,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘","밀크시슬(간 건강)"],"sw":"효과 미체감","switched":1,"q8":2,"q9":4,"q10":4,"q11":4,"q12":2,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":1,"q16d":5,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":1},{"id":104,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"해외직구","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","홍삼"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":5,"q10":5,"q11":5,"q12":4,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":4,"q16c":3,"q16d":4,"q16e":1,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":105,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"다이소·편의점","online":0,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":4,"info":"TV·신문 광고","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":5,"q18":"필요시 단품 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":106,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"1만~3만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)"],"sw":"효과 미체감","switched":1,"q8":4,"q9":5,"q10":5,"q11":3,"q12":4,"info":"약사·의사 전문가","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":4,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":107,"u":1,"m":0,"grp":"타 건기식","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"1가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["루테인(눈 건강)"],"sw":"효과 미체감","switched":1,"q8":4,"q9":3,"q10":3,"q11":5,"q12":5,"info":"유튜브·SNS·인플루언서","q14":"관절·뼈","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":3,"q16d":2,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":108,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","루테인(눈 건강)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":3,"info":"쇼핑몰 리뷰·랭킹","q14":"피로·활력","fm":"상관없다","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":1,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":109,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"5만~10만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","콜라겐·이너뷰티","기타"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":3,"q10":4,"q11":4,"q12":3,"info":"포털·블로그·커뮤니티","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":5,"q16d":5,"q16e":1,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":110,"u":1,"m":0,"grp":"타 건기식","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","오메가3"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":5,"q10":5,"q11":4,"q12":4,"info":"포털·블로그·커뮤니티","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":3,"q16c":5,"q16d":4,"q16e":1,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":111,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["비타민D·칼슘·마그네슘"],"sw":"신뢰 브랜드·추천","switched":1,"q8":3,"q9":4,"q10":5,"q11":5,"q12":4,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":2,"q16d":4,"q16e":4,"q17":1,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":112,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":5,"q10":5,"q11":4,"q12":3,"info":"약사·의사 전문가","q14":"피로·활력","fm":"알약·캡슐","q16a":1,"q16b":3,"q16c":4,"q16d":3,"q16e":3,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":113,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"다이소·편의점","online":0,"items":["종합비타민","유산균(프로바이오틱스)","홍삼"],"sw":"바꿔 본 적 없음","switched":0,"q8":2,"q9":3,"q10":2,"q11":3,"q12":2,"info":"가족·지인 추천","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":2,"q18":"정기구독(자동배송)","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":1},{"id":114,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"상관없다","q16a":4,"q16b":4,"q16c":4,"q16d":4,"q16e":3,"q17":4,"q18":"필요시 단품 구매","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":1,"c":2},{"id":115,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":5,"q10":5,"q11":4,"q12":4,"info":"유튜브·SNS·인플루언서","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":3,"q18":"정기구독(자동배송)","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":3},{"id":116,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","단백질 보충제","콜라겐·이너뷰티"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":4,"q11":3,"q12":2,"info":"포털·블로그·커뮤니티","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":3,"q16c":4,"q16d":3,"q16e":2,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":117,"u":1,"m":1,"grp":"종합비타민","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"1가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":3,"q11":4,"q12":1,"info":"가족·지인 추천","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":3,"q16e":2,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"20대 이하","ageGrp":"기타(20·50대)","sl8":0,"c":4},{"id":118,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":3,"q10":3,"q11":3,"q12":3,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":1,"c":1},{"id":119,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"1가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":3,"q11":4,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":120,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":5,"q10":4,"q11":3,"q12":1,"info":"가족·지인 추천","q14":"피로·활력","fm":"상관없다","q16a":4,"q16b":5,"q16c":5,"q16d":3,"q16e":1,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":121,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"1만~3만 원 미만","q4":"4~6개월분","ch":"다이소·편의점","online":0,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","기타"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":4,"q10":4,"q11":3,"q12":3,"info":"쇼핑몰 리뷰·랭킹","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":3,"q16e":1,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":122,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"6가지 이상","heavy":1,"q3":"10만 원 이상","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","밀크시슬(간 건강)","홍삼","체지방 감소"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":2,"q10":5,"q11":4,"q12":2,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":1,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":123,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"7~12개월분","ch":"기타","online":0,"items":["유산균(프로바이오틱스)","기타"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":5,"q10":5,"q11":5,"q12":3,"info":"약사·의사 전문가","q14":"면역력","fm":"상관없다","q16a":5,"q16b":5,"q16c":5,"q16d":3,"q16e":2,"q17":1,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":124,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘","홍삼"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":4,"q11":3,"q12":4,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":4,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":125,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만 원 미만","q4":"4~6개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":3,"q16e":3,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":126,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["유산균(프로바이오틱스)","비타민D·칼슘·마그네슘","루테인(눈 건강)","단백질 보충제","콜라겐·이너뷰티"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":3,"info":"TV·신문 광고","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":5,"q16d":4,"q16e":1,"q17":5,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":4},{"id":127,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"1가지","heavy":0,"q3":"1만 원 미만","q4":"2~3개월분","ch":"기타(약국계)","online":0,"items":["종합비타민","오메가3"],"sw":"바꿔 본 적 없음","switched":0,"q8":5,"q9":5,"q10":5,"q11":4,"q12":4,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":1,"q16d":2,"q16e":2,"q17":1,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":128,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","단백질 보충제","콜라겐·이너뷰티"],"sw":"효과 미체감","switched":1,"q8":4,"q9":4,"q10":4,"q11":3,"q12":3,"info":"TV·신문 광고","q14":"관절·뼈","fm":"상관없다","q16a":3,"q16b":3,"q16c":2,"q16d":3,"q16e":1,"q17":2,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":129,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":5,"q10":5,"q11":5,"q12":4,"info":"약사·의사 전문가","q14":"관절·뼈","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":130,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","오메가3","단백질 보충제"],"sw":"저렴·가성비","switched":1,"q8":3,"q9":3,"q10":4,"q11":4,"q12":4,"info":"약사·의사 전문가","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":5,"q16d":3,"q16e":1,"q17":1,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":4},{"id":131,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"약국","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":3,"q10":4,"q11":4,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":2,"q16b":4,"q16c":4,"q16d":3,"q16e":2,"q17":1,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":132,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","유산균(프로바이오틱스)","루테인(눈 건강)","홍삼"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"눈 건강","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":2,"q17":1,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":1,"c":2},{"id":133,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"10만 원 이상","q4":"7~12개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","오메가3","비타민D·칼슘·마그네슘"],"sw":"원료·성분 더 좋음","switched":1,"q8":4,"q9":4,"q10":5,"q11":5,"q12":5,"info":"쇼핑몰 리뷰·랭킹","q14":"혈당·혈행·콜레스테롤","fm":"구미·젤리·츄어블","q16a":4,"q16b":4,"q16c":4,"q16d":5,"q16e":5,"q17":5,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":134,"u":1,"m":1,"grp":"종합비타민","q1":"주 2~3회 정도 섭취한다","daily":0,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":3,"q10":3,"q11":5,"q12":2,"info":"가족·지인 추천","q14":"피로·활력","fm":"알약·캡슐","q16a":1,"q16b":4,"q16c":4,"q16d":2,"q16e":1,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":2},{"id":135,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","유산균(프로바이오틱스)","단백질 보충제","홍삼"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":5,"q11":4,"q12":4,"info":"약사·의사 전문가","q14":"장 건강·소화","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":4,"q16d":3,"q16e":3,"q17":2,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":136,"u":1,"m":0,"grp":"타 건기식","q1":"가끔(월 1~2회) 섭취한다","daily":0,"q2":"1가지","heavy":0,"q3":"3만~5만 원 미만","q4":"1개월분","ch":"해외직구","online":1,"items":["유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)","단백질 보충제","체지방 감소"],"sw":"신뢰 브랜드·추천","switched":1,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"TV·신문 광고","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":3,"q16e":5,"q17":5,"q18":"전문가 상담 후 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":1,"c":2},{"id":137,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":4,"q10":4,"q11":3,"q12":4,"info":"포털·블로그·커뮤니티","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":4,"q16d":4,"q16e":4,"q17":4,"q18":"필요시 단품 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":138,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"1개월분","ch":"기타","online":0,"items":["오메가3","루테인(눈 건강)","단백질 보충제","체지방 감소"],"sw":"신뢰 브랜드·추천","switched":1,"q8":1,"q9":3,"q10":3,"q11":4,"q12":3,"info":"TV·신문 광고","q14":"장 건강·소화","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":2,"q18":"전문가 상담 후 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":1},{"id":139,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"10만 원 이상","q4":"7~12개월분","ch":"약국","online":0,"items":["종합비타민","오메가3","기타"],"sw":"저렴·가성비","switched":1,"q8":5,"q9":5,"q10":5,"q11":5,"q12":5,"info":"기타","q14":"면역력","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":5,"q16d":5,"q16e":2,"q17":1,"q18":"기타","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":1,"c":3},{"id":140,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","오메가3","루테인(눈 건강)"],"sw":"원료·성분 더 좋음","switched":1,"q8":5,"q9":4,"q10":5,"q11":5,"q12":4,"info":"TV·신문 광고","q14":"관절·뼈","fm":"알약·캡슐","q16a":5,"q16b":5,"q16c":4,"q16d":4,"q16e":3,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":3},{"id":141,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","단백질 보충제","홍삼"],"sw":"원료·성분 더 좋음","switched":1,"q8":3,"q9":3,"q10":3,"q11":4,"q12":3,"info":"가족·지인 추천","q14":"혈당·혈행·콜레스테롤","fm":"상관없다","q16a":3,"q16b":5,"q16c":4,"q16d":3,"q16e":2,"q17":1,"q18":"정기구독(자동배송)","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":1},{"id":142,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"4~6개월분","ch":"공식몰·홈쇼핑·라방","online":1,"items":["종합비타민","유산균(프로바이오틱스)","비타민D·칼슘·마그네슘"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":5,"q10":5,"q11":4,"q12":5,"info":"가족·지인 추천","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":3,"q16b":3,"q16c":3,"q16d":3,"q16e":3,"q17":3,"q18":"전문가 상담 후 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":143,"u":1,"m":0,"grp":"타 건기식","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["비타민D·칼슘·마그네슘","기타"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":4,"q10":4,"q11":4,"q12":3,"info":"약사·의사 전문가","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":3,"q16e":2,"q17":2,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":144,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":2,"q10":5,"q11":4,"q12":5,"info":"쇼핑몰 리뷰·랭킹","q14":"관절·뼈","fm":"상관없다","q16a":3,"q16b":3,"q16c":5,"q16d":1,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":145,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","루테인(눈 건강)"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":5,"q11":5,"q12":4,"info":"포털·블로그·커뮤니티","q14":"눈 건강","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":2,"q16e":1,"q17":1,"q18":"할인 대용량·묶음","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":146,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":4,"q10":4,"q11":4,"q12":4,"info":"쇼핑몰 리뷰·랭킹","q14":"눈 건강","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":3,"q16d":4,"q16e":3,"q17":3,"q18":"전문가 상담 후 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":1,"c":2},{"id":147,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","단백질 보충제"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":4,"q11":3,"q12":2,"info":"기타","q14":"피로·활력","fm":"분말·스틱","q16a":3,"q16b":4,"q16c":4,"q16d":4,"q16e":2,"q17":3,"q18":"필요시 단품 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":4},{"id":148,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"1만~3만 원 미만","q4":"2~3개월분","ch":"기타","online":0,"items":["종합비타민","비타민D·칼슘·마그네슘","루테인(눈 건강)"],"sw":"저렴·가성비","switched":1,"q8":3,"q9":4,"q10":4,"q11":4,"q12":5,"info":"약사·의사 전문가","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":1,"q16d":4,"q16e":1,"q17":3,"q18":"필요시 단품 구매","sex":"여성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":1},{"id":149,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"대형마트·창고형","online":0,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","홍삼"],"sw":"바꿔 본 적 없음","switched":0,"q8":4,"q9":3,"q10":4,"q11":3,"q12":4,"info":"쇼핑몰 리뷰·랭킹","q14":"면역력","fm":"분말·스틱","q16a":5,"q16b":5,"q16c":2,"q16d":2,"q16e":3,"q17":2,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":150,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":3,"q9":4,"q10":3,"q11":4,"q12":4,"info":"가족·지인 추천","q14":"혈당·혈행·콜레스테롤","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":3,"q16d":3,"q16e":2,"q17":4,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":151,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":5,"q9":5,"q10":4,"q11":5,"q12":3,"info":"유튜브·SNS·인플루언서","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":3,"q16c":4,"q16d":3,"q16e":3,"q17":3,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2},{"id":152,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"2~3가지","heavy":0,"q3":"3만~5만 원 미만","q4":"2~3개월분","ch":"온라인몰·오픈마켓","online":1,"items":["종합비타민","홍삼"],"sw":"바꿔 본 적 없음","switched":0,"q8":3,"q9":3,"q10":3,"q11":2,"q12":3,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":4,"q16b":4,"q16c":4,"q16d":2,"q16e":2,"q17":1,"q18":"필요시 단품 구매","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":4},{"id":153,"u":1,"m":1,"grp":"종합비타민","q1":"거의 매일 섭취한다","daily":1,"q2":"4~5가지","heavy":1,"q3":"5만~10만 원 미만","q4":"2~3개월분","ch":"해외직구","online":1,"items":["종합비타민","유산균(프로바이오틱스)","오메가3","비타민D·칼슘·마그네슘"],"sw":"저렴·가성비","switched":1,"q8":4,"q9":4,"q10":3,"q11":3,"q12":3,"info":"포털·블로그·커뮤니티","q14":"피로·활력","fm":"알약·캡슐","q16a":3,"q16b":5,"q16c":5,"q16d":4,"q16e":2,"q17":3,"q18":"개인 맞춤형 소분 구독","sex":"남성","age":"30대","ageGrp":"30·40대","sl8":0,"c":4},{"id":154,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":4,"q10":4,"q11":4,"q12":3,"info":"TV·신문 광고","q14":"면역력","fm":"알약·캡슐","q16a":3,"q16b":4,"q16c":2,"q16d":2,"q16e":3,"q17":2,"q18":"필요시 단품 구매","sex":"남성","age":"60대 이상","ageGrp":"60대 이상","sl8":0,"c":2},{"id":155,"u":0,"m":0,"grp":"비섭취자","q1":"거의 먹지 않는다","daily":0,"q2":"","heavy":0,"q3":"","q4":"","ch":"","online":0,"items":[],"sw":"","switched":0,"q8":4,"q9":4,"q10":5,"q11":4,"q12":3,"info":"포털·블로그·커뮤니티","q14":"눈 건강","fm":"알약·캡슐","q16a":4,"q16b":3,"q16c":4,"q16d":3,"q16e":3,"q17":2,"q18":"할인 대용량·묶음","sex":"남성","age":"40대","ageGrp":"30·40대","sl8":0,"c":2}];
+
+const CLUSTERS = {
+  1: { name: '유형 1. 브랜드 안심·충성형', short: '① 브랜드안심', color: '#1a7a00', desc: '종합비타민 87%(1위) · 가격민감 최저 · SNS(38%) 흔들림 위험', map: '인터뷰 2 (센트룸 복용 40대 남)' },
+  2: { name: '유형 2. 편의중시·방치위험형', short: '② 편의·방치', color: '#d97706', desc: '최대 볼륨(34%) · 매일섭취 최저(45%) · 60대+(34%)·여성 편의중시', map: '인터뷰 3 (방치 40대 워킹맘)' },
+  3: { name: '유형 3. 고관여 성분·근거형', short: '③ 근거검증', color: '#2563eb', desc: '원료(4.84)·근거(4.56)·WTP 10%+(65%) 최상 · 전문가 정보원 33%', map: '미탐색 고가치층 (의학부·COSMOS)' },
+  4: { name: '유형 4. 실속 가성비·다종형', short: '④ 실속가성비', color: '#111111', desc: '최저가(4.54)·매일섭취(74%)·4종+(46%) 최고 · 온라인 88%·약국 0%', map: '인터뷰 1 (건기식 MD)' },
+};
+
+const LIKERT_META = [
+  ['q10', 'Q10. 원료 및 성분', 0.00],
+  ['q16b', 'Q16b. 브랜드 충성도', 0.00],
+  ['q9', 'Q9. 효능 객관적 근거', -0.01],
+  ['q11', 'Q11. 제조사·브랜드 신뢰', -0.02],
+  ['q16d', 'Q16d. 건강 투자 의향', -0.04],
+  ['q16c', 'Q16c. 최저가 선택', -0.01],
+  ['q16a', 'Q16a. 성분표 직접 비교', -0.02],
+  ['q8', 'Q8. 가격 및 가성비', -0.07],
+  ['q12', 'Q12. 섭취 편의 (제형)', -0.11],
+  ['q17', 'Q17. 추가 지불 의향(WTP)', -0.02],
+  ['q16e', 'Q16e. 화제 신제품 시도', -0.08],
+];
+
+let selectedClusterHighlight = null;
+
+function mean(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0; }
+function pct(n, d) { return d ? (n/d*100) : 0; }
+function fmtPct(n, d) { return d ? (n/d*100).toFixed(1) + '%' : '-'; }
+
+function getFiltered() {
+  const g = document.getElementById('fGroup').value;
+  const a = document.getElementById('fAge').value;
+  const s = document.getElementById('fSex').value;
+  const c = document.getElementById('fCluster').value;
+  return DATA.filter(d =>
+    (g === 'ALL' || d.grp === g) &&
+    (a === 'ALL' || d.ageGrp === a) &&
+    (s === 'ALL' || d.sex === s) &&
+    (c === 'ALL' || String(d.c) === c)
+  );
+}
+
+function renderBarList(containerId, items, maxVal, colorFn) {
+  const el = document.getElementById(containerId);
+  if (!items.length) { el.innerHTML = '<div style="color:#888;font-size:12.5px;padding:12px 0;">선택한 필터 조건에 해당하는 데이터가 없습니다.</div>'; return; }
+  el.innerHTML = items.map(it => {
+    const w = maxVal > 0 ? Math.min(100, (it.val / maxVal) * 100) : 0;
+    const cls = colorFn ? colorFn(it) : '';
+    return '<div class="bar-row' + (it.wide ? ' wide-label' : '') + '">' +
+      '<div class="bar-label" title="' + it.label + '">' + it.label + '</div>' +
+      '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + w.toFixed(1) + '%"></div></div>' +
+      '<div class="bar-val mono">' + it.text + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function countBy(arr, key) {
+  const map = {};
+  arr.forEach(d => { const v = d[key]; if (v) map[v] = (map[v] || 0) + 1; });
+  return Object.entries(map).sort((a,b) => b[1] - a[1]);
+}
+
+function renderAll() {
+  const f = getFiltered();
+  const fu = f.filter(d => d.u === 1);
+  const fm = fu.filter(d => d.m === 1);
+
+  document.getElementById('liveCount').textContent = '표시 표본: ' + f.length + ' / 155명 (섭취 ' + fu.length + ')';
+  document.getElementById('likertBadge').textContent = 'N=' + f.length;
+  document.getElementById('demoBadge').textContent = '섭취 ' + fu.length + ' · 비섭취 ' + (f.length - fu.length);
+  document.getElementById('chBadge').textContent = '섭취자 n=' + fu.length;
+  document.getElementById('formBadge').textContent = 'N=' + f.length;
+  document.getElementById('q18Badge').textContent = 'N=' + f.length;
+
+  // 1. KPI Cards
+  const multiPct = fmtPct(fm.length, fu.length);
+  const multiCo = fm.filter(d => d.q2 !== '1가지').length;
+  const onlineCnt = fu.filter(d => d.online === 1).length;
+  const snsUsers = fu.filter(d => d.info === '유튜브·SNS·인플루언서');
+  const snsSw = snsUsers.filter(d => d.switched === 1).length;
+  const wtp10 = f.filter(d => d.q17 >= 3).length;
+  const dailyCnt = fu.filter(d => d.daily === 1).length;
+
+  document.getElementById('kpiGrid').innerHTML = [
+    {
+      title: '현재 건기식 섭취율',
+      val: fmtPct(fu.length, f.length),
+      sub: fu.length + '명 섭취 / ' + (f.length - fu.length) + '명 비섭취',
+      badge: '매일 섭취 ' + fmtPct(dailyCnt, fu.length),
+      bcls: ''
+    },
+    {
+      title: '종합비타민 섭취율 (섭취자)',
+      val: multiPct,
+      sub: fm.length + '명 · 중 ' + fmtPct(multiCo, fm.length) + '가 2종+ 병용',
+      badge: '평균 3.55품목 병용',
+      bcls: ''
+    },
+    {
+      title: '온라인 계열 주구매 비중',
+      val: fmtPct(onlineCnt, fu.length),
+      sub: '오픈마켓·해외직구·공식몰 합계',
+      badge: '약국 ' + fmtPct(fu.filter(d=>d.ch==='약국').length, fu.length),
+      bcls: 'warn'
+    },
+    {
+      title: 'SNS·유튜브 정보군 전환율',
+      val: snsUsers.length ? fmtPct(snsSw, snsUsers.length) : '-',
+      sub: snsUsers.length ? (snsSw + '/' + snsUsers.length + '명 교체 경험') : '해당 필터 내 SNS군 없음',
+      badge: '전체 p=0.0469',
+      bcls: 'alert'
+    },
+    {
+      title: 'WTP 10% 이상 지불 의향',
+      val: fmtPct(wtp10, f.length),
+      sub: '10% 미만·없음 ' + fmtPct(f.length - wtp10, f.length),
+      badge: '평균 ' + mean(f.map(d=>d.q17)).toFixed(2) + ' / 5.0',
+      bcls: 'warn'
+    }
+  ].map((k, idx) =>
+    '<div class="kpi-card' + (idx===3 ? ' dark-accent' : '') + '">' +
+      '<div class="kpi-title">' + k.title + '</div>' +
+      '<div class="kpi-value mono">' + k.val + '</div>' +
+      '<div class="kpi-sub">' + k.sub + '</div>' +
+      '<span class="kpi-badge ' + k.bcls + '">' + k.badge + '</span>' +
+    '</div>'
+  ).join('');
+
+  // 2. Likert Bars
+  const likertItems = LIKERT_META.map(([key, label]) => {
+    const val = mean(f.map(d => d[key]));
+    const t2b = pct(f.filter(d => d[key] >= 4).length, f.length);
+    return { key, label, val, text: val.toFixed(2) + ' (' + t2b.toFixed(0) + '%)', wide: true };
+  }).sort((a,b) => b.val - a.val);
+  renderBarList('likertBars', likertItems, 5, it => {
+    if (it.val >= 4.0) return 'neon';
+    if (it.key === 'q12') return 'amber';
+    if (it.val < 2.5) return 'rose';
+    return '';
+  });
+
+  // 3. Profile summary
+  const q1Dist = countBy(f, 'q1');
+  const q3Dist = ['1만 원 미만','1만~3만 원 미만','3만~5만 원 미만','5만~10만 원 미만','10만 원 이상']
+    .map(lbl => [lbl, fu.filter(d => d.q3 === lbl).length]);
+  const ageDist = ['20대 이하','30대','40대','50대','60대 이상']
+    .map(lbl => [lbl, f.filter(d => d.age === lbl).length]);
+
+  document.getElementById('profileSummary').innerHTML =
+    '<div style="font-size:12px;font-weight:800;margin-bottom:8px;color:var(--green);">섭취 빈도 (Q1, N=' + f.length + ')</div>' +
+    '<div class="bar-list" id="pQ1" style="margin-bottom:14px;"></div>' +
+    '<div style="font-size:12px;font-weight:800;margin-bottom:8px;color:var(--green);">월 지출액 (Q3, 섭취자 n=' + fu.length + ')</div>' +
+    '<div class="bar-list" id="pQ3" style="margin-bottom:14px;"></div>' +
+    '<div style="font-size:12px;font-weight:800;margin-bottom:8px;color:var(--green);">연령 분포 (Q20, N=' + f.length + ')</div>' +
+    '<div class="bar-list" id="pAge"></div>';
+
+  renderBarList('pQ1', q1Dist.map(([l,v]) => ({ label: l, val: pct(v, f.length), text: v + '명 (' + pct(v,f.length).toFixed(1) + '%)' })), 100, it => it.label.includes('매일') ? 'green' : 'muted');
+  renderBarList('pQ3', q3Dist.map(([l,v]) => ({ label: l, val: pct(v, fu.length), text: v + '명 (' + pct(v,fu.length).toFixed(1) + '%)' })), 100, () => '');
+  renderBarList('pAge', ageDist.map(([l,v]) => ({ label: l, val: pct(v, f.length), text: v + '명 (' + pct(v,f.length).toFixed(1) + '%)' })), 100, it => (it.label==='20대 이하'||it.label==='50대') ? 'rose' : 'green');
+
+  // 4. Tab 2: Co-occurrence bars (among filtered multivitamin users if >0, else filtered users)
+  const baseCo = fm.length ? fm : fu;
+  const itemCounts = {};
+  baseCo.forEach(d => d.items.forEach(it => { if (fm.length && it === '종합비타민') return; itemCounts[it] = (itemCounts[it] || 0) + 1; }));
+  const coList = Object.entries(itemCounts).sort((a,b) => b[1] - a[1]).slice(0, 8)
+    .map(([l, v]) => ({ label: (fm.length ? '+ ' : '') + l, val: pct(v, baseCo.length), text: v + '명 (' + pct(v, baseCo.length).toFixed(1) + '%)' }));
+  renderBarList('coOccurBars', coList, 100, it => it.label.includes('비타민D') ? 'rose' : 'neon');
+
+  // 5. Tab 2: Info source vs Switching rate & Loyalty (full dataset for statistical clarity, or filtered if large enough)
+  const infoBase = fu.length >= 15 ? fu : DATA.filter(d=>d.u===1);
+  const infoKeys = ['유튜브·SNS·인플루언서','포털·블로그·커뮤니티','TV·신문 광고','약사·의사 전문가','가족·지인 추천','쇼핑몰 리뷰·랭킹'];
+  const infoRows = infoKeys.map(k => {
+    const sub = infoBase.filter(d => d.info === k);
+    const swR = pct(sub.filter(d => d.switched === 1).length, sub.length);
+    const loy = mean(sub.map(d => d.q16b));
+    return { k, n: sub.length, swR, loy };
+  }).filter(r => r.n > 0).sort((a,b) => b.swR - a.swR);
+
+  document.getElementById('infoSwitchChart').innerHTML = infoRows.map(r => {
+    const isTop = r.k.includes('유튜브');
+    return '<div style="margin-bottom:12px;">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">' +
+        '<span style="font-weight:' + (isTop?'800':'600') + ';color:' + (isTop?'var(--rose)':'var(--ink)') + ';">' + r.k + ' <span style="color:#888;font-weight:500;">(n=' + r.n + ')</span></span>' +
+        '<span class="mono" style="font-size:12px;font-weight:700;">전환 <span style="color:' + (isTop?'var(--rose)':'var(--black)') + ';">' + r.swR.toFixed(1) + '%</span> · 충성 <span style="color:var(--green);">' + r.loy.toFixed(2) + '</span></span>' +
+      '</div>' +
+      '<div class="bar-track" style="height:15px;">' +
+        '<div class="bar-fill ' + (isTop?'rose':'') + '" style="width:' + r.swR.toFixed(1) + '%"></div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  // 6. Tab 2: Generation diverging chart (fixed 3040 vs 60+ full sample)
+  const genMetrics = [
+    { label: '온라인몰 주구매', l: 59.6, r: 24.2, p: 'p=0.0004' },
+    { label: '창고형 + 약국 구매', l: 12.1, r: 36.4, p: '시니어 3배' },
+    { label: 'SNS·유튜브 정보원', l: 29.8, r: 2.8, p: 'p=0.0008' },
+    { label: '전문가+지인+TV 정보', l: 34.2, r: 75.0, p: '시니어 2.2배' },
+    { label: '전문가 상담 구매 희망', l: 5.3, r: 27.8, p: 'p=0.0001' },
+    { label: '개인 맞춤형 소분 구독', l: 16.7, r: 2.8, p: 'p=0.0326' },
+  ];
+  document.getElementById('genDiverging').innerHTML = genMetrics.map(m =>
+    '<div class="div-row">' +
+      '<div class="div-left">' +
+        '<span class="mono" style="font-weight:700;min-width:42px;text-align:right;">' + m.l.toFixed(1) + '%</span>' +
+        '<div class="div-track-l"><div style="width:' + m.l + '%;background:var(--black);height:100%;border-radius:999px;"></div></div>' +
+      '</div>' +
+      '<div class="div-mid">' + m.label + '<span class="pval mono">' + m.p + '</span></div>' +
+      '<div class="div-right">' +
+        '<div class="div-track-r"><div style="width:' + m.r + '%;background:var(--green);height:100%;border-radius:999px;"></div></div>' +
+        '<span class="mono" style="font-weight:700;color:var(--green);min-width:42px;">' + m.r.toFixed(1) + '%</span>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+
+  // 7. Tab 2: Channel mix
+  const chList = countBy(fu, 'ch').map(([l,v]) => ({ label: l, val: pct(v, fu.length), text: v + '명 (' + pct(v, fu.length).toFixed(1) + '%)' }));
+  renderBarList('channelBars', chList, 100, it => it.label.includes('온라인') ? 'neon' : (it.label==='약국' ? 'amber' : ''));
+
+  // 8. Tab 2: Gender concern
+  const male = DATA.filter(d => d.sex === '남성');
+  const female = DATA.filter(d => d.sex === '여성');
+  const concerns = ['피로·활력','면역력','혈당·혈행·콜레스테롤','장 건강·소화','관절·뼈','눈 건강'];
+  document.getElementById('genderConcernChart').innerHTML = concerns.map(cn => {
+    const mp = pct(male.filter(d=>d.q14===cn).length, male.length);
+    const fp = pct(female.filter(d=>d.q14===cn).length, female.length);
+    return '<div style="margin-bottom:11px;">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">' +
+        '<strong>' + cn + '</strong>' +
+        '<span class="mono">남 ' + mp.toFixed(1) + '% vs 여 ' + fp.toFixed(1) + '%</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+        '<div class="bar-track" style="height:10px;"><div class="bar-fill" style="width:' + Math.min(100,mp*1.6).toFixed(1) + '%"></div></div>' +
+        '<div class="bar-track" style="height:10px;"><div class="bar-fill green" style="width:' + Math.min(100,fp*1.6).toFixed(1) + '%"></div></div>' +
+      '</div>' +
+    '</div>';
+  }).join('') + '<div style="font-size:11px;color:#777;margin-top:6px;">■ 검정: 남성(n=84) &nbsp;&nbsp; ■ 초록: 여성(n=71)</div>';
+
+  // 9. Tab 3: Form, Convenience, Q18, Q4, WTP, Conservative
+  const fmList = countBy(f, 'fm').map(([l,v]) => ({ label: l, val: pct(v, f.length), text: v + '명 (' + pct(v, f.length).toFixed(1) + '%)' }));
+  renderBarList('formBars', fmList, 100, it => it.label.includes('알약') ? 'neon' : 'muted');
+
+  renderBarList('convCompareBars', [
+    { label: '60대 이상 (n=36)', val: 3.75, text: '3.75점 (p=.002)' },
+    { label: '여성 전체 (n=71)', val: 3.66, text: '3.66점 (p=.0001)' },
+    { label: '전체 평균 (N=155)', val: 3.31, text: '3.31점' },
+    { label: '30·40대 (n=114)', val: 3.21, text: '3.21점' },
+    { label: '남성 전체 (n=84)', val: 3.01, text: '3.01점' },
+  ], 5, it => it.val >= 3.6 ? 'green' : 'muted');
+
+  const q18List = countBy(f, 'q18').map(([l,v]) => ({ label: l, val: pct(v, f.length), text: v + '명 (' + pct(v, f.length).toFixed(1) + '%)' }));
+  renderBarList('q18Bars', q18List, 100, it => it.label.includes('맞춤형') ? 'amber' : (it.label.includes('단품')||it.label.includes('대용량') ? '' : 'green'));
+
+  const q4Order = ['1개월분','2~3개월분','4~6개월분','7~12개월분'];
+  renderBarList('q4Bars', q4Order.map(l => {
+    const v = fu.filter(d => d.q4 === l).length;
+    return { label: l, val: pct(v, fu.length), text: v + '명 (' + pct(v, fu.length).toFixed(1) + '%)' };
+  }), 100, it => it.label==='2~3개월분' ? 'neon' : 'muted');
+
+  const wtpLabels = [[1,'① 추가 지불 의향 없음'],[2,'② 10% 미만 추가 지불'],[3,'③ 10~20% 미만'],[4,'④ 20~30% 미만'],[5,'⑤ 30% 이상']];
+  document.getElementById('wtpBadge').textContent = '평균 ' + mean(f.map(d=>d.q17)).toFixed(2) + ' / 5.0';
+  renderBarList('wtpBars', wtpLabels.map(([k,l]) => {
+    const v = f.filter(d => d.q17 === k).length;
+    return { label: l, val: pct(v, f.length), text: v + '명 (' + pct(v, f.length).toFixed(1) + '%)', wide: true };
+  }), 50, it => it.label.includes('10~20') ? 'neon' : (it.label.includes('없음')||it.label.includes('10% 미만') ? 'amber' : 'green'));
+
+  // Conservative stacked bar
+  const bAgree = pct(f.filter(d=>d.q16b>=4).length, f.length);
+  const bMid = pct(f.filter(d=>d.q16b===3).length, f.length);
+  const bDis = pct(f.filter(d=>d.q16b<=2).length, f.length);
+  const eAgree = pct(f.filter(d=>d.q16e>=4).length, f.length);
+  const eMid = pct(f.filter(d=>d.q16e===3).length, f.length);
+  const eDis = pct(f.filter(d=>d.q16e<=2).length, f.length);
+
+  document.getElementById('conservativeChart').innerHTML = [
+    { t: 'Q16b. "한번 믿게 된 브랜드는 계속 같은 브랜드로 산다"', a: bAgree, m: bMid, d: bDis },
+    { t: 'Q16e. "새로 나온 화제의 제품을 먼저 사 보는 편이다"', a: eAgree, m: eMid, d: eDis },
+  ].map(row =>
+    '<div style="margin-bottom:18px;">' +
+      '<div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">' + row.t + '</div>' +
+      '<div style="display:flex;height:28px;border-radius:8px;overflow:hidden;font-size:11.5px;font-weight:800;color:#fff;">' +
+        '<div style="width:' + row.a + '%;background:var(--green);display:flex;align-items:center;justify-content:center;">' + (row.a>=8 ? '동의 ' + row.a.toFixed(1)+'%' : '') + '</div>' +
+        '<div style="width:' + row.m + '%;background:#9ca3af;display:flex;align-items:center;justify-content:center;">' + (row.m>=10 ? row.m.toFixed(0)+'%' : '') + '</div>' +
+        '<div style="width:' + row.d + '%;background:#e11d48;display:flex;align-items:center;justify-content:center;">' + (row.d>=8 ? '비동의 ' + row.d.toFixed(1)+'%' : '') + '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:11px;color:#666;margin-top:4px;">' +
+        '<span>동의(4~5점): ' + row.a.toFixed(1) + '%</span>' +
+        '<span>보통(3점): ' + row.m.toFixed(1) + '%</span>' +
+        '<span>비동의(1~2점): ' + row.d.toFixed(1) + '%</span>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+}
+
+// 10. Tab 4: Cluster cards, 2D Scatter SVG, Radar SVG
+function renderClusterSection() {
+  const cardsEl = document.getElementById('clusterCards');
+  cardsEl.innerHTML = [1,2,3,4].map(cid => {
+    const info = CLUSTERS[cid];
+    const sub = DATA.filter(d => d.c === cid);
+    const sel = selectedClusterHighlight === cid ? ' selected' : '';
+    return '<div class="cluster-card' + sel + '" onclick="toggleCluster(' + cid + ')">' +
+      '<div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span class="mono" style="font-size:11.5px;font-weight:800;color:' + info.color + ';"><span class="cluster-dot" style="background:' + info.color + ';"></span>CLUSTER ' + cid + '</span>' +
+          '<span class="mono" style="font-size:12px;font-weight:800;">' + sub.length + '명 (' + (sub.length/155*100).toFixed(1) + '%)</span>' +
+        '</div>' +
+        '<div class="cluster-name">' + info.name + '</div>' +
+        '<div class="cluster-meta">' + info.desc + '</div>' +
+      '</div>' +
+      '<div class="cluster-map-tag">매핑: ' + info.map + '</div>' +
+    '</div>';
+  }).join('');
+
+  renderScatterSvg();
+  renderRadarSvg();
+}
+
+function toggleCluster(cid) {
+  selectedClusterHighlight = (selectedClusterHighlight === cid) ? null : cid;
+  document.getElementById('radarSelectedLabel').textContent = selectedClusterHighlight ? CLUSTERS[selectedClusterHighlight].name + ' 강조' : '전체 4군집 비교';
+  renderClusterSection();
+}
+
+function renderScatterSvg() {
+  const W = 540, H = 360, padL = 48, padR = 24, padT = 24, padB = 42;
+  const xMin = 1.8, xMax = 5.1, yMin = 1.5, yMax = 5.1;
+  const sx = v => padL + (v - xMin) / (xMax - xMin) * (W - padL - padR);
+  const sy = v => H - padB - (v - yMin) / (yMax - yMin) * (H - padT - padB);
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">';
+  // Grid lines & quadrants (means: x~3.94, y~3.63)
+  const mx = sx(3.94), my = sy(3.63);
+  svg += '<rect x="' + padL + '" y="' + padT + '" width="' + (W-padL-padR) + '" height="' + (H-padT-padB) + '" fill="#fafafa" stroke="#e4e4e4"/>';
+  svg += '<line x1="' + mx + '" y1="' + padT + '" x2="' + mx + '" y2="' + (H-padB) + '" stroke="#ccc" stroke-dasharray="4 4"/>';
+  svg += '<line x1="' + padL + '" y1="' + my + '" x2="' + (W-padR) + '" y2="' + my + '" stroke="#ccc" stroke-dasharray="4 4"/>';
+
+  // Quadrant hints
+  svg += '<text x="' + (padL+8) + '" y="' + (padT+15) + '" font-size="10" fill="#888" font-weight="700">저성분 · 고가격민감</text>';
+  svg += '<text x="' + (W-padR-8) + '" y="' + (padT+15) + '" font-size="10" fill="#888" font-weight="700" text-anchor="end">고성분검증 · 고가격민감</text>';
+  svg += '<text x="' + (padL+8) + '" y="' + (H-padB-8) + '" font-size="10" fill="#888" font-weight="700">저성분 · 브랜드안심(저가격민감)</text>';
+  svg += '<text x="' + (W-padR-8) + '" y="' + (H-padB-8) + '" font-size="10" fill="#888" font-weight="700" text-anchor="end">고성분검증 · 프리미엄지향</text>';
+
+  // Individual points (deterministic slight jitter)
+  DATA.forEach((d, idx) => {
+    const xv = (d.q9 + d.q10 + d.q16a) / 3 + ((idx % 7) - 3) * 0.025;
+    const yv = (d.q8 + d.q16c) / 2 + (((idx * 3) % 7) - 3) * 0.03;
+    const dim = selectedClusterHighlight && selectedClusterHighlight !== d.c;
+    svg += '<circle cx="' + sx(xv).toFixed(1) + '" cy="' + sy(yv).toFixed(1) + '" r="3.4" fill="' + CLUSTERS[d.c].color + '" opacity="' + (dim ? '0.12' : '0.35') + '"/>';
+  });
+
+  // Cluster centroids
+  [1,2,3,4].forEach(cid => {
+    const sub = DATA.filter(d => d.c === cid);
+    const cx = mean(sub.map(d => (d.q9 + d.q10 + d.q16a) / 3));
+    const cy = mean(sub.map(d => (d.q8 + d.q16c) / 2));
+    const r = Math.sqrt(sub.length) * 3.1;
+    const dim = selectedClusterHighlight && selectedClusterHighlight !== cid;
+    const px = sx(cx), py = sy(cy);
+    svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + CLUSTERS[cid].color + '" fill-opacity="' + (dim ? '0.12' : '0.24') + '" stroke="' + CLUSTERS[cid].color + '" stroke-width="2.5" opacity="' + (dim ? '0.35' : '1') + '"/>';
+    svg += '<text x="' + px.toFixed(1) + '" y="' + (py + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="' + CLUSTERS[cid].color + '" text-anchor="middle" opacity="' + (dim ? '0.35' : '1') + '">' + CLUSTERS[cid].short + '</text>';
+  });
+
+  // Axis labels
+  svg += '<text x="' + ((padL+W-padR)/2) + '" y="' + (H-10) + '" font-size="11.5" font-weight="700" fill="#333" text-anchor="middle">성분 · 근거 검증 지수 (Q9·Q10·Q16a 평균) →</text>';
+  svg += '<text x="15" y="' + ((padT+H-padB)/2) + '" font-size="11.5" font-weight="700" fill="#333" text-anchor="middle" transform="rotate(-90 15 ' + ((padT+H-padB)/2) + ')">가격 · 가성비 민감도 (Q8·Q16c) →</text>';
+  svg += '</svg>';
+  document.getElementById('scatterSvgWrap').innerHTML = svg;
+}
+
+function renderRadarSvg() {
+  const axes = [
+    ['q10', '원료·성분'],
+    ['q9', '효능근거'],
+    ['q11', '브랜드신뢰'],
+    ['q12', '섭취편의'],
+    ['q16b', '브랜드충성'],
+    ['q16c', '최저가선택'],
+    ['q16d', '건강투자'],
+    ['q17', 'WTP(지불)'],
+  ];
+  const W = 400, H = 350, cx = W/2, cy = H/2 + 4, R = 122;
+  const angle = i => -Math.PI/2 + (2*Math.PI*i)/axes.length;
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="max-width:410px;width:100%;height:auto;">';
+  // Web rings 1..5
+  [1,2,3,4,5].forEach(lv => {
+    const pts = axes.map((_, i) => {
+      const r = R * (lv/5);
+      return (cx + r*Math.cos(angle(i))).toFixed(1) + ',' + (cy + r*Math.sin(angle(i))).toFixed(1);
+    }).join(' ');
+    svg += '<polygon points="' + pts + '" fill="none" stroke="' + (lv===5?'#ccc':'#e6e6e6') + '" stroke-width="1"/>';
+  });
+  // Axis lines & labels
+  axes.forEach((ax, i) => {
+    const a = angle(i);
+    const x2 = cx + R*Math.cos(a), y2 = cy + R*Math.sin(a);
+    const lx = cx + (R+24)*Math.cos(a), ly = cy + (R+24)*Math.sin(a);
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#e0e0e0"/>';
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly+4).toFixed(1) + '" font-size="11" font-weight="700" fill="#333" text-anchor="middle">' + ax[1] + '</text>';
+  });
+
+  // Polygons per cluster
+  [1,2,3,4].forEach(cid => {
+    const sub = DATA.filter(d => d.c === cid);
+    const pts = axes.map((ax, i) => {
+      const val = mean(sub.map(d => d[ax[0]]));
+      const r = R * (val/5);
+      return (cx + r*Math.cos(angle(i))).toFixed(1) + ',' + (cy + r*Math.sin(angle(i))).toFixed(1);
+    }).join(' ');
+    const isSel = selectedClusterHighlight === cid;
+    const dim = selectedClusterHighlight && !isSel;
+    svg += '<polygon points="' + pts + '" fill="' + CLUSTERS[cid].color + '" fill-opacity="' + (isSel ? '0.26' : (dim ? '0.03' : '0.10')) + '" stroke="' + CLUSTERS[cid].color + '" stroke-width="' + (isSel ? '3' : (dim ? '1' : '2')) + '" opacity="' + (dim ? '0.25' : '1') + '"/>';
+  });
+  svg += '</svg>';
+  document.getElementById('radarSvgWrap').innerHTML = svg;
+}
+
+// Tabs switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Filter bindings
+['fGroup','fAge','fSex','fCluster'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    const cVal = document.getElementById('fCluster').value;
+    selectedClusterHighlight = cVal === 'ALL' ? null : Number(cVal);
+    document.getElementById('radarSelectedLabel').textContent = selectedClusterHighlight ? CLUSTERS[selectedClusterHighlight].name + ' 강조' : '전체 4군집 비교';
+    renderAll();
+    renderClusterSection();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  ['fGroup','fAge','fSex','fCluster'].forEach(id => document.getElementById(id).value = 'ALL');
+  selectedClusterHighlight = null;
+  document.getElementById('radarSelectedLabel').textContent = '전체 4군집 비교';
+  renderAll();
+  renderClusterSection();
+});
+
+// Initial render
+renderAll();
+renderClusterSection();
+</script>
+</body>
+</html>
